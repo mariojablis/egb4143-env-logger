@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Environmental Data Logger — EGB 4143 Project Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   /* Theme B: clean white + blue, sidebar layout */
   :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#ffffff; --side:#f1f5f9; --accent:#2563eb; --accent2:#1e3a8a; --card:#fff; --soft:#dbeafe; }
   * { box-sizing:border-box; min-width:0; }
-  html { scroll-behavior:smooth; scroll-padding-top:20px; }
+  html { scroll-padding-top:20px; }
   body { margin:0; font:18px/1.7 "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); }
   .side { position:fixed; inset:0 auto 0 0; width:250px; background:var(--side); border-right:1px solid var(--line); padding:22px 14px; overflow-y:auto; z-index:10; }
   .side .brand { font-weight:700; color:var(--accent2); font-size:1.05rem; margin:0 10px 2px; }
@@ -29,6 +31,16 @@
   .stat b { display:block; font-size:1.9rem; line-height:1.2; }
   .stat span { font-size:.9rem; color:#c7d6f5; }
   section { padding-top:34px; }
+  main section { display:none; padding-top:6px; animation:pageIn .35s ease; }
+  main section.active { display:block; }
+  @keyframes pageIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .hero + section.active, .hero ~ section#overview { padding-top:30px; }
+  .pager { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:40px; padding-top:20px; border-top:1px solid var(--line); }
+  .pg { display:inline-block; padding:12px 20px; border-radius:10px; background:#eff6ff; color:var(--accent2); text-decoration:none; font-weight:600; border:1px solid #bfdbfe; }
+  .pg:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .pg.nx { background:var(--accent); color:#fff; border-color:var(--accent); } .pg.nx:hover { background:var(--accent2); }
+  .pg-n { color:var(--muted); font-size:.9rem; }
+  @media (max-width:600px) { .pg-n { display:none; } .pg { padding:10px 12px; font-size:.9rem; } }
   h2 { font-size:1.75rem; margin:0 0 12px; padding-left:12px; border-left:5px solid var(--accent); line-height:1.3; }
   h3 { font-size:1.3rem; margin-top:24px; color:var(--accent2); }
   table { border-collapse:collapse; width:100%; margin:12px 0; background:var(--card); font-size:1rem; }
@@ -60,6 +72,7 @@
 </style>
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
 <aside class="side">
   <div class="brand">EGB 4143 Project</div>
   <div class="sub">Smart Environmental Data Logger</div>
@@ -165,32 +178,66 @@
 <section id="rtos">
   <h2>4. RTOS implementation</h2>
   <div class="card">
-  <svg viewBox="0 0 900 330" width="100%" role="img" aria-label="Task communication diagram">
-    <defs><marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2563eb"/></marker></defs>
-    <g font-size="13">
-      <rect x="20" y="20" width="150" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="95" y="45" text-anchor="middle">SW timer 3 s</text>
-      <rect x="230" y="20" width="160" height="40" rx="6" fill="#1e3a8a"/><text x="310" y="45" text-anchor="middle" fill="#fff">T1 Sensor (P5)</text>
-      <rect x="470" y="20" width="160" height="40" rx="6" fill="#1e3a8a"/><text x="550" y="45" text-anchor="middle" fill="#fff">T2 Cloud (P4)</text>
-      <rect x="470" y="90" width="160" height="40" rx="6" fill="#1e3a8a"/><text x="550" y="115" text-anchor="middle" fill="#fff">T3 Alert (P6)</text>
-      <rect x="470" y="160" width="160" height="40" rx="6" fill="#1e3a8a"/><text x="550" y="185" text-anchor="middle" fill="#fff">T7 Display (P3)</text>
-      <rect x="20" y="230" width="150" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="95" y="255" text-anchor="middle" font-size="12">write_cb · BOOT btn</text>
-      <rect x="230" y="230" width="160" height="40" rx="6" fill="#1e3a8a"/><text x="310" y="255" text-anchor="middle" fill="#fff">T4 Control (P5)</text>
-      <rect x="20" y="160" width="150" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="95" y="185" text-anchor="middle" font-size="12">Wi-Fi/MQTT · SW1</text>
-      <rect x="230" y="160" width="160" height="40" rx="6" fill="#1e3a8a"/><text x="310" y="185" text-anchor="middle" fill="#fff">T6 Conn (P4)</text>
-      <rect x="20" y="290" width="150" height="34" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="95" y="312" text-anchor="middle" font-size="12">OTA events</text>
-      <rect x="230" y="290" width="160" height="34" rx="6" fill="#1e3a8a"/><text x="310" y="312" text-anchor="middle" fill="#fff">T5 OTA (P2)</text>
-      <rect x="700" y="60" width="180" height="200" rx="10" fill="#eef2ff" stroke="#4338ca"/><text x="790" y="90" text-anchor="middle" font-weight="600">eg_sys</text>
-      <text x="790" y="120" text-anchor="middle">WIFI_UP</text><text x="790" y="145" text-anchor="middle">CLOUD_UP</text><text x="790" y="170" text-anchor="middle">PROVISIONING</text><text x="790" y="195" text-anchor="middle">OTA_ACTIVE</text><text x="790" y="220" text-anchor="middle">ALARM</text>
-    </g>
-    <g stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#b)" font-size="11">
-      <path d="M170 40 L230 40"/><path d="M390 35 L470 35"/><path d="M390 50 L470 105"/><path d="M390 58 L470 175"/>
-      <path d="M170 250 L230 250"/><path d="M170 180 L230 180"/><path d="M170 307 L230 307"/><path d="M390 170 L470 40"/>
-    </g>
-    <g font-size="11" fill="#2563eb">
-      <text x="178" y="32">sem</text><text x="405" y="28">q_cloud</text><text x="410" y="78">q_alert</text><text x="405" y="135">notify</text>
-      <text x="180" y="243">q_ctrl</text><text x="180" y="173">q_net</text><text x="180" y="301">q_ota</text><text x="400" y="100">notify</text>
-    </g>
-  </svg>
+  <svg viewBox="0 0 1000 590" width="100%" role="img" aria-label="FreeRTOS tasks, queues and outputs">
+<defs><marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" style="fill:#60a5fa"/></marker></defs>
+<g style="font-size:12px;font-weight:700;letter-spacing:.08em;fill:#7dd3fc"><text x="20" y="26">SOURCE</text><text x="200" y="26">SYNC</text><text x="290" y="26">TASK</text><text x="490" y="26">QUEUE</text><text x="605" y="26">TASK</text><text x="795" y="26">OUTPUT</text></g>
+<text x="20" y="54" style="font-size:13px;font-weight:600;fill:#94a3b8">Sensing pipeline</text>
+<rect x="20" y="127.0" width="150" height="46" rx="12" style="fill:#1e293b;stroke:#475569;stroke-width:1.5"/><text x="95.0" y="155.0" text-anchor="middle" style="font-size:15px;font-weight:600;fill:#f1f5f9">3 s software timer</text>
+<path d="M170 150 H196" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="196" y="136" width="80" height="28" rx="14" style="fill:#0c4a6e;stroke:#22d3ee;stroke-width:1.5"/><text x="236" y="155" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:#a5f3fc;font-family:Consolas,monospace">sem</text>
+<path d="M276 150 H288" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="290" y="127.0" width="160" height="46" rx="12" style="fill:#1d4ed8;stroke:#60a5fa;stroke-width:1.5"/><text x="370.0" y="148.0" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#fff">T1 Sensor</text><text x="370.0" y="165.0" text-anchor="middle" style="font-size:11.5px;fill:#bfdbfe">priority 5</text>
+<path d="M450 150 H468" style="fill:none;stroke:#3b82f6;stroke-width:2.2"/>
+<path d="M468 90 V210" style="fill:none;stroke:#3b82f6;stroke-width:2.2"/>
+<path d="M468 90 H488" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="490" y="76" width="80" height="28" rx="14" style="fill:#0c4a6e;stroke:#22d3ee;stroke-width:1.5"/><text x="530" y="95" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:#a5f3fc;font-family:Consolas,monospace">q_cloud</text>
+<path d="M570 90 H603" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="605" y="67.0" width="160" height="46" rx="12" style="fill:#1d4ed8;stroke:#60a5fa;stroke-width:1.5"/><text x="685.0" y="88.0" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#fff">T2 Cloud</text><text x="685.0" y="105.0" text-anchor="middle" style="font-size:11.5px;fill:#bfdbfe">priority 4</text>
+<path d="M765 90 H793" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="795" y="67.0" width="185" height="46" rx="12" style="fill:#0f172a;stroke:#334155;stroke-width:1.5;stroke-dasharray:5 4"/><text x="887.5" y="95.0" text-anchor="middle" style="font-size:15px;font-weight:600;fill:#f1f5f9">RainMaker cloud</text>
+<path d="M468 150 H488" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="490" y="136" width="80" height="28" rx="14" style="fill:#0c4a6e;stroke:#22d3ee;stroke-width:1.5"/><text x="530" y="155" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:#a5f3fc;font-family:Consolas,monospace">q_alert</text>
+<path d="M570 150 H603" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="605" y="127.0" width="160" height="46" rx="12" style="fill:#1d4ed8;stroke:#60a5fa;stroke-width:1.5"/><text x="685.0" y="148.0" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#fff">T3 Alert</text><text x="685.0" y="165.0" text-anchor="middle" style="font-size:11.5px;fill:#bfdbfe">priority 6</text>
+<path d="M765 150 H793" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="795" y="127.0" width="185" height="46" rx="12" style="fill:#0f172a;stroke:#334155;stroke-width:1.5;stroke-dasharray:5 4"/><text x="887.5" y="155.0" text-anchor="middle" style="font-size:15px;font-weight:600;fill:#f1f5f9">Phone alert + buzzer</text>
+<path d="M468 210 H488" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="490" y="196" width="80" height="28" rx="14" style="fill:#0c4a6e;stroke:#22d3ee;stroke-width:1.5"/><text x="530" y="215" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:#a5f3fc;font-family:Consolas,monospace">notify</text>
+<path d="M570 210 H603" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="605" y="187.0" width="160" height="46" rx="12" style="fill:#1d4ed8;stroke:#60a5fa;stroke-width:1.5"/><text x="685.0" y="208.0" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#fff">T7 Display</text><text x="685.0" y="225.0" text-anchor="middle" style="font-size:11.5px;fill:#bfdbfe">priority 3</text>
+<path d="M765 210 H793" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="795" y="187.0" width="185" height="46" rx="12" style="fill:#0f172a;stroke:#334155;stroke-width:1.5;stroke-dasharray:5 4"/><text x="887.5" y="215.0" text-anchor="middle" style="font-size:15px;font-weight:600;fill:#f1f5f9">OLED display</text>
+<line x1="20" y1="262" x2="980" y2="262" style="stroke:#1e293b;stroke-width:1.5"/>
+<text x="20" y="290" style="font-size:13px;font-weight:600;fill:#94a3b8">Control, connectivity and updates</text>
+<rect x="20" y="307.0" width="150" height="46" rx="12" style="fill:#1e293b;stroke:#475569;stroke-width:1.5"/><text x="95.0" y="335.0" text-anchor="middle" style="font-size:15px;font-weight:600;fill:#f1f5f9">Wi-Fi events, D6</text>
+<path d="M170 330 H196" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="196" y="316" width="80" height="28" rx="14" style="fill:#0c4a6e;stroke:#22d3ee;stroke-width:1.5"/><text x="236" y="335" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:#a5f3fc;font-family:Consolas,monospace">q_net</text>
+<path d="M276 330 H288" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="290" y="307.0" width="160" height="46" rx="12" style="fill:#1d4ed8;stroke:#60a5fa;stroke-width:1.5"/><text x="370.0" y="328.0" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#fff">T6 Conn</text><text x="370.0" y="345.0" text-anchor="middle" style="font-size:11.5px;fill:#bfdbfe">priority 4</text>
+<path d="M450 330 H793" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="795" y="307.0" width="185" height="46" rx="12" style="fill:#0f172a;stroke:#334155;stroke-width:1.5;stroke-dasharray:5 4"/><text x="887.5" y="335.0" text-anchor="middle" style="font-size:15px;font-weight:600;fill:#f1f5f9">Wi-Fi reconnect</text>
+<rect x="20" y="369.0" width="150" height="46" rx="12" style="fill:#1e293b;stroke:#475569;stroke-width:1.5"/><text x="95.0" y="397.0" text-anchor="middle" style="font-size:15px;font-weight:600;fill:#f1f5f9">App, voice, BOOT</text>
+<path d="M170 392 H196" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="196" y="378" width="80" height="28" rx="14" style="fill:#0c4a6e;stroke:#22d3ee;stroke-width:1.5"/><text x="236" y="397" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:#a5f3fc;font-family:Consolas,monospace">q_ctrl</text>
+<path d="M276 392 H288" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="290" y="369.0" width="160" height="46" rx="12" style="fill:#1d4ed8;stroke:#60a5fa;stroke-width:1.5"/><text x="370.0" y="390.0" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#fff">T4 Control</text><text x="370.0" y="407.0" text-anchor="middle" style="font-size:11.5px;fill:#bfdbfe">priority 5</text>
+<path d="M450 392 H793" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="795" y="369.0" width="185" height="46" rx="12" style="fill:#0f172a;stroke:#334155;stroke-width:1.5;stroke-dasharray:5 4"/><text x="887.5" y="397.0" text-anchor="middle" style="font-size:15px;font-weight:600;fill:#f1f5f9">Light · Fan · Alarm</text>
+<rect x="20" y="431.0" width="150" height="46" rx="12" style="fill:#1e293b;stroke:#475569;stroke-width:1.5"/><text x="95.0" y="459.0" text-anchor="middle" style="font-size:15px;font-weight:600;fill:#f1f5f9">OTA job</text>
+<path d="M170 454 H196" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="196" y="440" width="80" height="28" rx="14" style="fill:#0c4a6e;stroke:#22d3ee;stroke-width:1.5"/><text x="236" y="459" text-anchor="middle" style="font-size:12.5px;font-weight:700;fill:#a5f3fc;font-family:Consolas,monospace">q_ota</text>
+<path d="M276 454 H288" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="290" y="431.0" width="160" height="46" rx="12" style="fill:#1d4ed8;stroke:#60a5fa;stroke-width:1.5"/><text x="370.0" y="452.0" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#fff">T5 OTA</text><text x="370.0" y="469.0" text-anchor="middle" style="font-size:11.5px;fill:#bfdbfe">priority 2</text>
+<path d="M450 454 H793" style="fill:none;stroke:#3b82f6;stroke-width:2.2" marker-end="url(#ar)"/>
+<rect x="795" y="431.0" width="185" height="46" rx="12" style="fill:#0f172a;stroke:#334155;stroke-width:1.5;stroke-dasharray:5 4"/><text x="887.5" y="459.0" text-anchor="middle" style="font-size:15px;font-weight:600;fill:#f1f5f9">OTA partition</text>
+<rect x="20" y="508" width="960" height="62" rx="14" style="fill:#1e1b4b;stroke:#818cf8;stroke-width:1.5"/>
+<text x="40" y="534" style="font-size:14px;font-weight:700;fill:#c7d2fe">Event group eg_sys</text><text x="40" y="556" style="font-size:12.5px;fill:#a5b4fc">shared system state, read by every task</text>
+<rect x="330" y="525" width="87" height="28" rx="8" style="fill:#312e81;stroke:#6366f1"/><text x="373.5" y="544" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#e0e7ff;font-family:Consolas,monospace">WIFI_UP</text>
+<rect x="429" y="525" width="96" height="28" rx="8" style="fill:#312e81;stroke:#6366f1"/><text x="477.0" y="544" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#e0e7ff;font-family:Consolas,monospace">CLOUD_UP</text>
+<rect x="537" y="525" width="132" height="28" rx="8" style="fill:#312e81;stroke:#6366f1"/><text x="603.0" y="544" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#e0e7ff;font-family:Consolas,monospace">PROVISIONING</text>
+<rect x="681" y="525" width="114" height="28" rx="8" style="fill:#312e81;stroke:#6366f1"/><text x="738.0" y="544" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#e0e7ff;font-family:Consolas,monospace">OTA_ACTIVE</text>
+<rect x="807" y="525" width="69" height="28" rx="8" style="fill:#312e81;stroke:#6366f1"/><text x="841.5" y="544" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#e0e7ff;font-family:Consolas,monospace">ALARM</text>
+</svg>
   </div>
   <table>
     <tr><th>Task</th><th>Priority</th><th>Waits on</th><th>Responsibility</th></tr>
@@ -275,15 +322,15 @@
     <!-- ============ CONTROLS ============ -->
     <div class="simcol ctl">
       <h4>Environment (DHT11)</h4>
-      <label class="rng">🌡 Temperature <b><output id="oT">28.0</output> °C</b>
+      <label class="rng">Temperature <b><output id="oT">28.0</output> °C</b>
         <input type="range" id="inT" min="15" max="50" step="0.5" value="28"></label>
-      <label class="rng">💧 Humidity <b><output id="oH">65</output> %</b>
+      <label class="rng">Humidity <b><output id="oH">65</output> %</b>
         <input type="range" id="inH" min="20" max="95" step="1" value="65"></label>
       <label class="tg"><input type="checkbox" id="inDht" checked> DHT11 wire connected</label>
 
       <h4>Network &amp; power</h4>
       <label class="tg"><input type="checkbox" id="inRouter" checked> Router / hotspot ON</label>
-      <button id="bPower">⚡ Power cut (unplug + replug)</button>
+      <button id="bPower">Power cut (unplug + replug)</button>
 
       <h4>Buttons on the board</h4>
       <div class="btn2">
@@ -293,7 +340,7 @@
       <p class="hint">D6: reconnect / Wi-Fi reset · BOOT: mute / toggle Light</p>
 
       <h4>RainMaker dashboard</h4>
-      <button id="bOta" class="pri">⬆ Start OTA → v1.1.0</button>
+      <button id="bOta" class="pri">Start OTA → v1.1.0</button>
       <div class="bar"><div id="otaBar"></div></div>
 
       <h4>Simulation</h4>
@@ -301,7 +348,7 @@
         <label>Speed <select id="spd"><option value="1">×1</option><option value="3">×3</option><option value="10" selected>×10</option></select></label>
         <label class="tg"><input type="checkbox" id="snd"> Sound</label>
       </div>
-      <button id="bReset" class="ghost">↺ Reset simulation</button>
+      <button id="bReset" class="ghost">Reset simulation</button>
     </div>
 
     <div class="center">
@@ -321,7 +368,7 @@
         <g id="gRouter" class="dev">
           <line x1="498" y1="122" x2="492" y2="104" class="dev-s"/><line x1="582" y1="122" x2="588" y2="104" class="dev-s"/>
           <rect x="482" y="122" width="116" height="34" rx="9" class="dev-b"/>
-          <text x="540" y="145" text-anchor="middle" class="dev-t">📶 Router</text>
+          <text x="540" y="145" text-anchor="middle" class="dev-t">Router</text>
         </g>
         <g id="gCloud" class="dev">
           <path d="M500 70 a18 18 0 0 1 8 -34 a26 26 0 0 1 48 4 a17 17 0 0 1 6 30 z" class="cloud-b"/>
@@ -384,7 +431,7 @@
 
     <div class="simcol">
       <div class="ch-h"><b>Live readings</b>
-        <span class="lg"><i style="background:#2563eb"></i>Temperature <i style="background:#06b6d4"></i>Humidity <i class="dash"></i>Temp limit</span></div>
+        <span class="lg"><i style="background:#60a5fa"></i>Temperature <i style="background:#06b6d4"></i>Humidity <i class="dash"></i>Temp limit</span></div>
       <div class="chartbox"><canvas id="chart"></canvas></div>
     </div>
     </div>
@@ -392,7 +439,7 @@
     <!-- ============ PHONE ============ -->
     <div class="phone">
       <div class="notch"></div>
-      <div class="pstat"><span id="clock">14:00</span><span>▮▮▮ 5G</span></div>
+      <div class="pstat"><span id="clock">14:00</span><span>5G</span></div>
       <div id="banner" class="banner"><b>ESP RainMaker</b><span id="bannerTxt"></span></div>
       <div class="phbar">ESP RainMaker <span id="onl" class="pill off">Offline</span></div>
       <div id="provCard" class="card2" hidden>
@@ -414,7 +461,7 @@
         <label class="sw"><input type="checkbox" id="aF"><span></span>Fan</label>
         <label class="sw"><input type="checkbox" id="aA" checked><span></span>Alarm</label>
       </div>
-      <button id="bVoice" class="voice">🎙 “Hey Google, turn on the fan”</button>
+      <button id="bVoice" class="voice">“Hey Google, turn on the fan”</button>
       <div class="ct" style="margin:10px 2px 4px">Notifications</div>
       <div id="notes" class="notes"><small>None yet</small></div>
     </div>
@@ -426,7 +473,7 @@
       <svg id="flow" viewBox="0 0 600 276" role="img" aria-label="Animated RTOS task and queue diagram">
 <g class="fl"><path id="fTmr" d="M108 26 H152"/><path id="fT1T2" d="M264 26 H322"/><path id="fT1T3" d="M264 32 C294 32 292 80 322 80"/><path id="fT1T7" d="M264 38 C290 38 296 140 322 140"/><path id="fT2C" d="M434 26 H488"/><path id="fT3P" d="M434 80 H488"/><path id="fT7o" d="M434 140 H488"/><path id="fApp" d="M108 140 H152"/><path id="fT4o" d="M264 146 C380 206 452 180 488 152"/><path id="fNet" d="M108 196 H152"/><path id="fT6R" d="M264 196 H488"/><path id="fOta" d="M108 250 H152"/><path id="fT5F" d="M264 250 H488"/></g>
 <g class="ql"><text x="130" y="18" text-anchor="middle">sem</text><text x="293" y="18" text-anchor="middle">q_cloud</text><text x="286" y="68" text-anchor="end">q_alert</text><text x="290" y="112" text-anchor="end">notify</text><text x="130" y="132" text-anchor="middle">q_ctrl</text><text x="130" y="188" text-anchor="middle">q_net</text><text x="130" y="242" text-anchor="middle">q_ota</text></g>
-<g class="nd src"><rect x="4" y="8" width="104" height="36" rx="9"/><text x="56.0" y="31">⏱ 3 s timer</text></g><g class="nd src"><rect x="4" y="122" width="104" height="36" rx="9"/><text x="56.0" y="145">App / Voice</text></g><g class="nd src"><rect x="4" y="178" width="104" height="36" rx="9"/><text x="56.0" y="201">Wi-Fi events</text></g><g class="nd src"><rect x="4" y="232" width="104" height="36" rx="9"/><text x="56.0" y="255">OTA job</text></g><g id="tkT1" class="nd "><rect x="152" y="8" width="112" height="36" rx="9"/><text x="208.0" y="31">T1 Sensor</text></g><g id="tkT4" class="nd "><rect x="152" y="122" width="112" height="36" rx="9"/><text x="208.0" y="145">T4 Control</text></g><g id="tkT6" class="nd "><rect x="152" y="178" width="112" height="36" rx="9"/><text x="208.0" y="201">T6 Conn</text></g><g id="tkT5" class="nd "><rect x="152" y="232" width="112" height="36" rx="9"/><text x="208.0" y="255">T5 OTA</text></g><g id="tkT2" class="nd "><rect x="322" y="8" width="112" height="36" rx="9"/><text x="378.0" y="31">T2 Cloud</text></g><g id="tkT3" class="nd "><rect x="322" y="62" width="112" height="36" rx="9"/><text x="378.0" y="85">T3 Alert</text></g><g id="tkT7" class="nd "><rect x="322" y="122" width="112" height="36" rx="9"/><text x="378.0" y="145">T7 Display</text></g><g class="nd snk"><rect x="488" y="8" width="108" height="36" rx="9"/><text x="542.0" y="31">☁ Cloud</text></g><g class="nd snk"><rect x="488" y="62" width="108" height="36" rx="9"/><text x="542.0" y="85">📱 Phone</text></g><g class="nd snk"><rect x="488" y="122" width="108" height="36" rx="9"/><text x="542.0" y="145">OLED · LEDs</text></g><g class="nd snk"><rect x="488" y="178" width="108" height="36" rx="9"/><text x="542.0" y="201">📶 Wi-Fi radio</text></g><g class="nd snk"><rect x="488" y="232" width="108" height="36" rx="9"/><text x="542.0" y="255">💾 OTA flash</text></g>
+<g class="nd src"><rect x="4" y="8" width="104" height="36" rx="9"/><text x="56.0" y="31">3 s timer</text></g><g class="nd src"><rect x="4" y="122" width="104" height="36" rx="9"/><text x="56.0" y="145">App / Voice</text></g><g class="nd src"><rect x="4" y="178" width="104" height="36" rx="9"/><text x="56.0" y="201">Wi-Fi events</text></g><g class="nd src"><rect x="4" y="232" width="104" height="36" rx="9"/><text x="56.0" y="255">OTA job</text></g><g id="tkT1" class="nd "><rect x="152" y="8" width="112" height="36" rx="9"/><text x="208.0" y="31">T1 Sensor</text></g><g id="tkT4" class="nd "><rect x="152" y="122" width="112" height="36" rx="9"/><text x="208.0" y="145">T4 Control</text></g><g id="tkT6" class="nd "><rect x="152" y="178" width="112" height="36" rx="9"/><text x="208.0" y="201">T6 Conn</text></g><g id="tkT5" class="nd "><rect x="152" y="232" width="112" height="36" rx="9"/><text x="208.0" y="255">T5 OTA</text></g><g id="tkT2" class="nd "><rect x="322" y="8" width="112" height="36" rx="9"/><text x="378.0" y="31">T2 Cloud</text></g><g id="tkT3" class="nd "><rect x="322" y="62" width="112" height="36" rx="9"/><text x="378.0" y="85">T3 Alert</text></g><g id="tkT7" class="nd "><rect x="322" y="122" width="112" height="36" rx="9"/><text x="378.0" y="145">T7 Display</text></g><g class="nd snk"><rect x="488" y="8" width="108" height="36" rx="9"/><text x="542.0" y="31">Cloud</text></g><g class="nd snk"><rect x="488" y="62" width="108" height="36" rx="9"/><text x="542.0" y="85">Phone</text></g><g class="nd snk"><rect x="488" y="122" width="108" height="36" rx="9"/><text x="542.0" y="145">OLED · LEDs</text></g><g class="nd snk"><rect x="488" y="178" width="108" height="36" rx="9"/><text x="542.0" y="201">Wi-Fi radio</text></g><g class="nd snk"><rect x="488" y="232" width="108" height="36" rx="9"/><text x="542.0" y="255">OTA flash</text></g>
 </svg>
       <div class="bits" id="bits"></div>
     </div>
@@ -583,7 +630,7 @@
   $('bits').innerHTML = BITS.map(b => `<span class="bt" id="bt${b}">${b}</span>`).join('');
   function pulse(k) { const e = $('tk' + k); if (!e) return; e.classList.add('hot'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('hot'), 420); }
   function flow(id, color) {
-    const p = $(id); if (!p || document.hidden) return;
+    const p = $(id); if (!p || document.hidden || !p.getClientRects().length) return;
     const L = p.getTotalLength(), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     c.setAttribute('r', '6'); c.setAttribute('fill', color || '#2563eb'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '2');
     $('flow').appendChild(c);
@@ -799,32 +846,32 @@
     const xs = i => L + w * (i + (N - hist.length)) / (N - 1);
     const yT = v => T + h * (1 - (v - 15) / 35), yH = v => T + h * (1 - (v - 20) / 80);
     g.font = '13px Segoe UI, sans-serif'; g.lineWidth = 1;
-    for (let v = 15; v <= 50; v += 5) { const y = yT(v); g.strokeStyle = '#eef2f7'; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.fillStyle = '#2563eb'; g.fillText(v + '°', 8, y + 4); }
-    g.fillStyle = '#0891b2'; for (let v = 20; v <= 100; v += 20) g.fillText(v + '%', W - R + 8, yH(v) + 4);
-    g.fillStyle = '#64748b'; g.fillText('last 3 min', L, H - 6);
+    for (let v = 15; v <= 50; v += 5) { const y = yT(v); g.strokeStyle = '#1e293b'; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.fillStyle = '#60a5fa'; g.fillText(v + '°', 8, y + 4); }
+    g.fillStyle = '#22d3ee'; for (let v = 20; v <= 100; v += 20) g.fillText(v + '%', W - R + 8, yH(v) + 4);
+    g.fillStyle = '#94a3b8'; g.fillText('last 3 min', L, H - 6);
     g.save(); g.beginPath(); g.rect(L, T, w, h); g.clip();
     const bw = w / (N - 1);
-    hist.forEach((p, i) => { if (p.a) { g.fillStyle = 'rgba(220,38,38,.12)'; g.fillRect(xs(i) - bw / 2, T, bw, h); } });
+    hist.forEach((p, i) => { if (p.a) { g.fillStyle = 'rgba(239,68,68,.18)'; g.fillRect(xs(i) - bw / 2, T, bw, h); } });
     const seg = (arr, yf) => { const out = []; let cur = []; arr.forEach((v, i) => { if (v == null) { if (cur.length) out.push(cur); cur = []; } else cur.push([xs(i), yf(v)]); }); if (cur.length) out.push(cur); return out; };
     for (const sgm of seg(hist.map(p => p.t), yT)) {
       if (sgm.length > 1) {
-        const gr = g.createLinearGradient(0, T, 0, T + h); gr.addColorStop(0, 'rgba(37,99,235,.28)'); gr.addColorStop(1, 'rgba(37,99,235,0)');
+        const gr = g.createLinearGradient(0, T, 0, T + h); gr.addColorStop(0, 'rgba(96,165,250,.35)'); gr.addColorStop(1, 'rgba(96,165,250,0)');
         g.fillStyle = gr; g.beginPath(); g.moveTo(sgm[0][0], T + h); sgm.forEach(([x, y]) => g.lineTo(x, y)); g.lineTo(sgm[sgm.length - 1][0], T + h); g.closePath(); g.fill();
       }
     }
     const line = (arr, yf, col, dash, lw) => { g.setLineDash(dash); g.strokeStyle = col; g.lineWidth = lw; for (const sgm of seg(arr, yf)) { g.beginPath(); sgm.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); } g.setLineDash([]); };
     line(hist.map(p => p.h), yH, '#06b6d4', [6, 4], 2.5);
-    line(hist.map(p => p.t), yT, '#2563eb', [], 3.5);
-    g.setLineDash([8, 6]); g.strokeStyle = '#dc2626'; g.lineWidth = 2; const yl = yT(P.tl); g.beginPath(); g.moveTo(L, yl); g.lineTo(W - R, yl); g.stroke(); g.setLineDash([]);
+    line(hist.map(p => p.t), yT, '#60a5fa', [], 3.5);
+    g.setLineDash([8, 6]); g.strokeStyle = '#f87171'; g.lineWidth = 2; const yl = yT(P.tl); g.beginPath(); g.moveTo(L, yl); g.lineTo(W - R, yl); g.stroke(); g.setLineDash([]);
     g.restore();
-    g.fillStyle = '#dc2626'; g.font = 'bold 13px Segoe UI, sans-serif'; g.fillText(`limit ${P.tl.toFixed(1)}°C`, L + 6, Math.max(T + 12, yl - 7));
+    g.fillStyle = '#f87171'; g.font = 'bold 13px Segoe UI, sans-serif'; g.fillText(`limit ${P.tl.toFixed(1)}°C`, L + 6, Math.max(T + 12, yl - 7));
     const lastI = hist.length - 1, lp = hist[lastI];
     if (lp && lp.t != null) {
       const x = xs(lastI), y = yT(lp.t);
       g.fillStyle = lp.a ? '#dc2626' : '#2563eb'; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
       const txt = lp.t.toFixed(1) + '°C'; g.font = 'bold 14px Segoe UI, sans-serif'; const tw = g.measureText(txt).width;
       const bx = Math.min(x - tw - 18, W - R - tw - 14), by = Math.max(T + 2, y - 30);
-      g.fillStyle = lp.a ? '#dc2626' : '#1e3a8a'; g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw + 14, 22, 11) : g.rect(bx, by, tw + 14, 22); g.fill();
+      g.fillStyle = lp.a ? '#dc2626' : '#2563eb'; g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw + 14, 22, 11) : g.rect(bx, by, tw + 14, 22); g.fill();
       g.fillStyle = '#fff'; g.fillText(txt, bx + 7, by + 16);
     }
   }
@@ -853,16 +900,16 @@
     $('lnkWifi').classList.toggle('on', S.wifi); $('lnkCloud').classList.toggle('on', S.cloud);
     $('dhtTxt').textContent = $('inDht').checked ? `${(+$('inT').value).toFixed(1)}°C · ${$('inH').value}%` : 'no signal!';
     $('stage').classList.toggle('alarm', S.alarmActive && !S.ota);
-    $('stageMsg').textContent = S.muted ? '⚠ ALARM (muted)' : '⚠ ' + S.status;
+    $('stageMsg').textContent = S.muted ? 'ALARM (muted)' : S.status;
     const bits = { WIFI_UP: S.wifi, CLOUD_UP: S.cloud, PROVISIONING: S.prov, OTA_ACTIVE: S.ota, ALARM: S.alarmActive };
     for (const b of BITS) $('bt' + b).classList.toggle('on', bits[b]);
-    $('hpWifi').className = 'hp ' + (S.wifi ? 'on' : S.prov ? '' : 'bad'); $('hpWifi').textContent = S.prov ? 'Wi-Fi: setup' : S.wifi ? 'Wi-Fi ✓' : 'Wi-Fi ✗';
-    $('hpCloud').className = 'hp ' + (S.cloud ? 'on' : ''); $('hpCloud').textContent = S.cloud ? 'Cloud ✓' : 'Cloud …';
+    $('hpWifi').className = 'hp ' + (S.wifi ? 'on' : S.prov ? '' : 'bad'); $('hpWifi').textContent = S.prov ? 'Wi-Fi: setup' : S.wifi ? 'Wi-Fi on' : 'Wi-Fi off';
+    $('hpCloud').className = 'hp ' + (S.cloud ? 'on' : ''); $('hpCloud').textContent = S.cloud ? 'Cloud on' : 'Cloud off';
     $('hpAlarm').className = 'hp ' + (S.alarmActive ? 'bad' : 'on'); $('hpAlarm').textContent = S.alarmActive ? 'ALARM' : 'Normal';
     $('verTag').textContent = 'fw ' + P.ver;
     $('otaBar').style.width = (S.ota ? S.otaPct : 0) + '%';
     $('bOta').disabled = !S.cloud || S.ota || P.ver !== '1.0.0';
-    $('bOta').textContent = P.ver !== '1.0.0' ? '✓ OTA done (v1.1.0)' : S.ota ? `Updating… ${S.otaPct}%` : '⬆ Start OTA → v1.1.0';
+    $('bOta').textContent = P.ver !== '1.0.0' ? 'OTA done (v1.1.0)' : S.ota ? `Updating… ${S.otaPct}%` : 'Start OTA → v1.1.0';
     const on = S.cloud;
     $('onl').textContent = on ? 'Online' : 'Offline'; $('onl').className = 'pill ' + (on ? 'onl' : 'off');
     $('provCard').hidden = !S.prov;
@@ -982,11 +1029,169 @@
 </div>
 <script>
 {
-  const links=[...document.querySelectorAll('.side a[href^="#"]')];
-  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
-  const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on');}}},{rootMargin:'-20% 0px -70% 0px'});
-  document.querySelectorAll('main section[id]').forEach(s=>io.observe(s));
+  const secs = [...document.querySelectorAll('main section[id]')];
+  const ids = secs.map(x => x.id);
+  const links = [...document.querySelectorAll('.side a[href^="#"]')];
+  const hero = document.querySelector('.hero');
+  const titles = Object.fromEntries(links.filter(a => ids.includes(a.getAttribute('href').slice(1))).map(a => [a.getAttribute('href').slice(1), a.textContent]));
+  // prev / next buttons at the bottom of every page
+  secs.forEach((sec, i) => {
+    const nav = document.createElement('div'); nav.className = 'pager';
+    const prev = ids[i - 1], next = ids[i + 1];
+    nav.innerHTML = (prev ? `<a class="pg" href="#${prev}">← ${titles[prev]}</a>` : '<span></span>') +
+                    `<span class="pg-n">Page ${i + 1} of ${ids.length}</span>` +
+                    (next ? `<a class="pg nx" href="#${next}">${titles[next]} →</a>` : '<span></span>');
+    sec.appendChild(nav);
+  });
+  function show() {
+    let id = location.hash.slice(1);
+    if (!ids.includes(id)) id = ids[0];
+    secs.forEach(x => x.classList.toggle('active', x.id === id));
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+    hero.style.display = id === ids[0] ? '' : 'none';
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    window.dispatchEvent(new Event('resize'));
+  }
+  window.addEventListener('hashchange', show);
+  show();
 }
 </script>
+<style id="dark-theme">
+  /* ===== Dark theme overrides ===== */
+  :root { color-scheme:dark; --ink:#e2e8f0; --muted:#94a3b8; --line:#1f2a44; --bg:#0b1120; --side:#0f172a; --accent:#3b82f6; --accent2:#93c5fd; --card:#111a2e; --soft:#172554; }
+  body { background:var(--bg); color:var(--ink); }
+  .side { background:#0f172a; border-right-color:#1e293b; }
+  .side .brand { color:#93c5fd; } .side .sub { color:#64748b; }
+  .side a { color:#cbd5e1; } .side a:hover { background:#1e293b; } .side a.on { background:#2563eb; color:#fff; }
+  .side .links { border-top-color:#1e293b; } .side .links a { color:#60a5fa; }
+  .hero { background:linear-gradient(135deg,#1e3a8a,#1d4ed8 70%,#0369a1); box-shadow:0 12px 40px rgba(37,99,235,.25); }
+  .stat { background:rgba(255,255,255,.1); }
+  h2 { color:#f1f5f9; border-left-color:#3b82f6; } h3 { color:#93c5fd; }
+  a { color:#60a5fa; }
+  table { background:var(--card); } th, td { border-color:#1f2a44; }
+  th { background:#172554; color:#bfdbfe; } tr:nth-child(even) td { background:#0f1a30; }
+  code { background:#172554; color:#93c5fd; } pre { background:#020617; border:1px solid #1e293b; }
+  .card { background:var(--card); border-color:#1f2a44; box-shadow:none; }
+  .ph { background:#0f1a30; border-color:#334155; color:#94a3b8; }
+  .tag { background:#172554; color:#93c5fd; }
+  footer { border-top-color:#1e293b; color:#64748b; }
+  .pager { border-top-color:#1e293b; } .pg { background:#172554; color:#bfdbfe; border-color:#1e40af; } .pg:hover { background:#2563eb; color:#fff; }
+  .pg.nx { background:#2563eb; border-color:#2563eb; color:#fff; } .pg.nx:hover { background:#1d4ed8; }
+  /* static diagrams */
+  .card svg text { fill:#e2e8f0; }
+  .card svg rect[fill="#dbeafe"] { fill:#172554; stroke:#3b82f6; } .card svg rect[fill="#eef2ff"] { fill:#1e1b4b; stroke:#818cf8; }
+  .card svg rect[fill="#f1f5f9"] { fill:#1e293b; stroke:#475569; } .card svg rect[fill="#1e3a8a"] { fill:#1d4ed8; }
+  .card svg path[stroke="#475569"], .card svg path[fill="#475569"] { stroke:#94a3b8; } .card svg marker path { fill:#94a3b8; }
+  .card svg [fill="#5b6475"] { fill:#94a3b8; }
+  /* simulation */
+  .simcol, .stage { background:var(--card); border-color:#1f2a44; box-shadow:none; }
+  .ctl h4 { color:#93c5fd; } .rng b { color:#93c5fd; } .hint { color:#64748b; }
+  .simcol button, .phone button { background:#1e293b; border-color:#334155; color:#e2e8f0; }
+  .simcol button:hover:not(:disabled), .phone button:hover:not(:disabled) { background:#1e3a8a; border-color:#3b82f6; color:#fff; }
+  button.pri { background:#2563eb !important; border-color:#2563eb !important; color:#fff !important; }
+  select { background:#1e293b; color:#e2e8f0; border:1px solid #334155; }
+  .bar { background:#1e293b; }
+  .stage svg > rect:first-of-type { fill:#0a1222; }
+  #holes circle { fill:#1e293b; }
+  .lab { fill:#cbd5e1; } .dev-t { fill:#94a3b8; }
+  .dev-b, .cloud-b { fill:#1e293b; stroke:#475569; } .dev-s { stroke:#475569; }
+  .dev.on .dev-b { fill:#172554; stroke:#3b82f6; } .dev.on .dev-t { fill:#93c5fd; }
+  .dev.off .dev-b { fill:#450a0a; stroke:#ef4444; } .dev.off .dev-t { fill:#fca5a5; }
+  .lnk { stroke:#334155; }
+  .stage.alarm { box-shadow:0 0 0 3px #b91c1c, 0 0 45px rgba(239,68,68,.45); }
+  .fl path { stroke:#334155; } .ql text { fill:#60a5fa; }
+  .nd rect { fill:#0f1a30; stroke:#334155; } .nd text { fill:#e2e8f0; }
+  .nd.src rect { fill:#1e293b; stroke:#334155; } .nd.snk rect { fill:#172554; stroke:#1e40af; }
+  .nd.hot rect { fill:#2563eb; stroke:#60a5fa; }
+  .bt { background:#1e293b; color:#64748b; border-color:#334155; }
+  .ch-h { color:#f1f5f9; }
+  .phone { background:#020617; border-color:#000; box-shadow:0 18px 40px rgba(0,0,0,.5); }
+  .notch { background:#000; } .pstat { color:#e2e8f0; } .phbar { color:#f1f5f9; }
+  .card2 { background:#111a2e; box-shadow:none; border:1px solid #1f2a44; }
+  .room .big { color:#93c5fd; } .sep { color:#334155; }
+  .banner { background:rgba(30,41,59,.97); color:#e2e8f0; }
+  .sw span { background:#334155; } .sw span::after { background:#e2e8f0; }
+  .voice { background:#111a2e !important; }
+  .nt { background:#111a2e; color:#e2e8f0; box-shadow:none; }
+  .pill.off { background:#450a0a; color:#fca5a5; } .pill.onl { background:#052e16; color:#86efac; }
+  .mon { border-color:#1e293b; }
+  .stage svg rect[width="150"][fill="#0f172a"] { fill:#1e293b; stroke:#64748b; stroke-width:2; }
+  .stage svg rect[fill="#e5e7eb"] { fill:#1e293b; stroke:#475569; }
+  #dhtBub rect { fill:#1d4ed8; }
+  .stage svg rect[fill="#334155"] { fill:#475569; }
+  .dev.on .cl-t { fill:#fff; }
+</style>
+<style id="aesthetic">
+  /* ===== Aesthetic layer: midnight glass ===== */
+  html { background:#04060d; }
+  body { background:transparent; font-family:Inter, "Segoe UI", system-ui, sans-serif; letter-spacing:-.005em; }
+  .aurora { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+  .aurora::after { content:""; position:absolute; inset:0; background-image:linear-gradient(rgba(148,163,184,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.045) 1px,transparent 1px); background-size:56px 56px; -webkit-mask-image:radial-gradient(ellipse at 60% 30%,#000 20%,transparent 75%); mask-image:radial-gradient(ellipse at 60% 30%,#000 20%,transparent 75%); }
+  .aurora i { position:absolute; border-radius:50%; filter:blur(110px); animation:drift 22s ease-in-out infinite alternate; }
+  .aurora .a1 { width:620px; height:620px; background:#1d4ed8; opacity:.38; top:-220px; left:28%; }
+  .aurora .a2 { width:520px; height:520px; background:#0891b2; opacity:.28; bottom:-220px; right:-120px; animation-delay:-8s; }
+  .aurora .a3 { width:440px; height:440px; background:#6d28d9; opacity:.20; top:38%; left:-160px; animation-delay:-15s; }
+  @keyframes drift { to { transform:translate(70px,50px) scale(1.12); } }
+  @media (prefers-reduced-motion:reduce) { .aurora i, main section { animation:none !important; } }
+
+  h1, h2, h3, .sh-t, .side .brand, .stat b, .ch-h b { font-family:"Space Grotesk", Inter, sans-serif; }
+  h2 { border-left:none; padding-left:0; font-size:2.15rem; font-weight:700; letter-spacing:-.02em; margin-bottom:18px;
+       background:linear-gradient(90deg,#f8fafc 0%,#93c5fd 55%,#22d3ee 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  h2::after { content:""; display:block; width:64px; height:4px; border-radius:4px; margin-top:10px; background:linear-gradient(90deg,#3b82f6,#22d3ee); }
+  h3 { color:#7dd3fc; font-weight:600; font-size:1.35rem; }
+  p, li { color:#cbd5e1; } b, strong { color:#f1f5f9; }
+
+  .side { background:rgba(8,12,26,.62); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-right:1px solid rgba(255,255,255,.06); }
+  .side .brand { font-size:1.2rem; background:linear-gradient(90deg,#93c5fd,#22d3ee); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .side a { border-radius:12px; color:#94a3b8; transition:background .2s, color .2s, transform .2s; }
+  .side a:hover { background:rgba(255,255,255,.05); color:#e2e8f0; transform:translateX(3px); }
+  .side a.on { background:linear-gradient(90deg,#2563eb,#0891b2); color:#fff; box-shadow:0 8px 24px rgba(37,99,235,.35); }
+  .side .links { border-top:1px solid rgba(255,255,255,.06); }
+
+  .hero { position:relative; overflow:hidden; border-radius:24px; padding:40px 40px 32px;
+          background:linear-gradient(135deg,rgba(30,58,138,.75),rgba(8,47,73,.65)); border:1px solid rgba(148,197,255,.18);
+          backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:0 30px 80px rgba(2,6,23,.6), inset 0 1px 0 rgba(255,255,255,.08); }
+  .hero::before { content:""; position:absolute; width:420px; height:420px; right:-120px; top:-160px; border-radius:50%; background:radial-gradient(circle,rgba(34,211,238,.35),transparent 65%); }
+  .hero h1 { font-size:3.1rem; font-weight:700; letter-spacing:-.03em; background:linear-gradient(90deg,#fff,#bae6fd 70%,#67e8f9); -webkit-background-clip:text; background-clip:text; color:transparent; position:relative; }
+  .hero p { color:#bfdbfe; position:relative; }
+  .stats { position:relative; gap:14px; margin-top:24px; }
+  .stat { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:14px 18px; transition:transform .25s, border-color .25s; }
+  .stat:hover { transform:translateY(-3px); border-color:rgba(103,232,249,.45); }
+  .stat b { font-size:2.2rem; background:linear-gradient(90deg,#fff,#67e8f9); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .stat span { color:#bae6fd; }
+
+  .card, .simcol, .stage, .ph, .mon, .card2 { background:rgba(15,23,42,.55) !important; border:1px solid rgba(255,255,255,.08) !important; border-radius:20px !important;
+          backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 20px 50px rgba(2,6,23,.35), inset 0 1px 0 rgba(255,255,255,.04) !important; }
+  .card2 { border-radius:16px !important; box-shadow:none !important; }
+  .ph { border:1.5px dashed rgba(148,163,184,.28) !important; color:#64748b; }
+  .stage.alarm { box-shadow:0 0 0 2px rgba(239,68,68,.8), 0 0 60px rgba(239,68,68,.35) !important; }
+
+  table { border-collapse:separate; border-spacing:0; border:1px solid rgba(255,255,255,.08); border-radius:16px; overflow:hidden; background:rgba(15,23,42,.55); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+  th, td { border:none; border-bottom:1px solid rgba(255,255,255,.06); padding:12px 16px; }
+  tr:last-child td { border-bottom:none; }
+  th { background:linear-gradient(90deg,rgba(37,99,235,.28),rgba(8,145,178,.22)); color:#e0f2fe; font-weight:600; }
+  tr:nth-child(even) td { background:rgba(255,255,255,.02); }
+  tr:hover td { background:rgba(59,130,246,.07); }
+  code { background:rgba(59,130,246,.14); color:#93c5fd; border:1px solid rgba(96,165,250,.18); }
+  pre { background:rgba(2,6,23,.75); border:1px solid rgba(255,255,255,.07); border-radius:16px; }
+  .tag { background:rgba(59,130,246,.12); color:#bae6fd; border:1px solid rgba(96,165,250,.28); padding:5px 14px; }
+
+  .pager { border-top:1px solid rgba(255,255,255,.07); }
+  .pg { border-radius:999px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); color:#e2e8f0; padding:12px 24px; transition:all .2s; }
+  .pg:hover { background:rgba(255,255,255,.1); transform:translateY(-2px); }
+  .pg.nx { background:linear-gradient(90deg,#2563eb,#0891b2); border-color:transparent; box-shadow:0 10px 28px rgba(37,99,235,.4); }
+  .pg.nx:hover { box-shadow:0 14px 34px rgba(34,211,238,.4); }
+  main section { animation:pageIn2 .5s cubic-bezier(.2,.8,.2,1); }
+  @keyframes pageIn2 { from { opacity:0; transform:translateY(14px); filter:blur(4px); } to { opacity:1; transform:none; filter:none; } }
+
+  .simhead { background:linear-gradient(120deg,rgba(37,99,235,.9),rgba(8,145,178,.85)); border:1px solid rgba(255,255,255,.12); border-radius:20px; box-shadow:0 20px 50px rgba(37,99,235,.3); }
+  .simcol button, .phone button { border-radius:12px; background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.1); }
+  button.pri { background:linear-gradient(90deg,#2563eb,#0891b2) !important; border:none !important; box-shadow:0 8px 22px rgba(37,99,235,.35); }
+  .phone { border-radius:44px; box-shadow:0 30px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06); }
+  .nt { background:rgba(30,41,59,.7); }
+  footer { border-top:1px solid rgba(255,255,255,.06); background:rgba(2,6,23,.4); }
+  ::selection { background:#2563eb; color:#fff; }
+  ::-webkit-scrollbar { width:10px; height:10px; } ::-webkit-scrollbar-thumb { background:rgba(148,163,184,.25); border-radius:10px; } ::-webkit-scrollbar-track { background:transparent; }
+</style>
 </body>
 </html>
