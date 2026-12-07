@@ -5,51 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Environmental Data Logger — EGB 4143 Project Report</title>
 <style>
-  :root { --ink:#1d2330; --muted:#5b6475; --line:#e3e6ec; --bg:#fbfbfc; --accent:#0b6e4f; --accent2:#c2410c; --card:#fff; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); }
-  header { background:#10261f; color:#eef5f1; padding:56px 24px 40px; }
-  header .wrap { max-width:960px; margin:0 auto; }
-  header h1 { margin:0 0 8px; font-size:2.1rem; letter-spacing:-.01em; }
-  header p { margin:4px 0; color:#b9d3c7; }
-  nav { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line); z-index:5; }
-  nav .wrap { max-width:960px; margin:0 auto; display:flex; gap:18px; overflow-x:auto; padding:10px 24px; }
-  nav a { color:var(--muted); text-decoration:none; white-space:nowrap; font-size:.92rem; }
-  nav a:hover { color:var(--accent); }
-  main { max-width:960px; margin:0 auto; padding:16px 24px 80px; }
-  section { padding-top:28px; }
-  h2 { font-size:1.45rem; border-bottom:2px solid var(--accent); display:inline-block; padding-bottom:2px; }
-  h3 { font-size:1.1rem; margin-top:24px; }
-  table { border-collapse:collapse; width:100%; margin:12px 0; background:var(--card); font-size:.93rem; }
-  th, td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
-  th { background:#f1f4f2; }
-  code, pre { font-family:Consolas, "Cascadia Code", monospace; font-size:.88rem; }
-  pre { background:#0f172a; color:#e2e8f0; padding:14px; border-radius:8px; overflow-x:auto; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  /* Theme B: clean white + blue, sidebar layout */
+  :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#ffffff; --side:#f1f5f9; --accent:#2563eb; --accent2:#1e3a8a; --card:#fff; --soft:#dbeafe; }
+  * { box-sizing:border-box; min-width:0; }
+  html { scroll-behavior:smooth; scroll-padding-top:20px; }
+  body { margin:0; font:16px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); }
+  .side { position:fixed; inset:0 auto 0 0; width:232px; background:var(--side); border-right:1px solid var(--line); padding:22px 14px; overflow-y:auto; z-index:10; }
+  .side .brand { font-weight:700; color:var(--accent2); font-size:1.05rem; margin:0 10px 2px; }
+  .side .sub { color:var(--muted); font-size:.78rem; margin:0 10px 16px; }
+  .side a { display:block; padding:7px 12px; margin:2px 0; border-radius:8px; color:#334155; text-decoration:none; font-size:.92rem; }
+  .side a:hover { background:#e2e8f0; }
+  .side a.on { background:var(--accent); color:#fff; font-weight:600; }
+  .side .links { border-top:1px solid var(--line); margin-top:14px; padding-top:12px; }
+  .side .links a { color:var(--accent); font-size:.86rem; }
+  .page { margin-left:232px; }
+  main { max-width:1060px; margin:0 auto; padding:26px 36px 80px; }
+  .hero { background:var(--accent2); color:#fff; border-radius:16px; padding:30px 32px 26px; }
+  .hero h1 { margin:0 0 6px; font-size:2.1rem; line-height:1.15; letter-spacing:-.01em; }
+  .hero p { margin:3px 0; color:#c7d6f5; font-size:.95rem; }
+  .hero a { color:#fff; }
+  .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:18px; }
+  .stat { background:rgba(255,255,255,.12); border-radius:10px; padding:10px 14px; }
+  .stat b { display:block; font-size:1.5rem; line-height:1.2; }
+  .stat span { font-size:.78rem; color:#c7d6f5; }
+  section { padding-top:34px; }
+  h2 { font-size:1.4rem; margin:0 0 12px; padding-left:12px; border-left:5px solid var(--accent); line-height:1.3; }
+  h3 { font-size:1.08rem; margin-top:24px; color:var(--accent2); }
+  table { border-collapse:collapse; width:100%; margin:12px 0; background:var(--card); font-size:.92rem; }
+  th, td { border:1px solid var(--line); padding:8px 11px; text-align:left; vertical-align:top; }
+  th { background:#eff6ff; color:var(--accent2); }
+  tr:nth-child(even) td { background:#f8fafc; }
+  code, pre { font-family:Consolas, "Cascadia Code", monospace; font-size:.86rem; }
+  code { background:#eff6ff; color:#1d4ed8; padding:1px 5px; border-radius:4px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:14px; border-radius:10px; overflow-x:auto; }
+  pre code, .board code { background:none; color:inherit; padding:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0; box-shadow:0 1px 3px rgba(15,23,42,.05); }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
-  .ph { border:2px dashed #b8c0cc; border-radius:10px; min-height:200px; display:flex; align-items:center; justify-content:center; color:var(--muted); text-align:center; padding:12px; background:#fff; }
+  .ph { border:2px dashed #bfd2f3; border-radius:12px; min-height:200px; display:flex; align-items:center; justify-content:center; color:var(--muted); text-align:center; padding:12px; background:#f8fbff; }
   .ph img { max-width:100%; border-radius:8px; }
-  .video { position:relative; padding-top:56.25%; border-radius:10px; overflow:hidden; background:#000; }
+  .video { position:relative; padding-top:56.25%; border-radius:12px; overflow:hidden; background:#000; }
   .video iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
-  .tag { display:inline-block; background:#e7f3ee; color:var(--accent); border-radius:999px; padding:2px 10px; font-size:.8rem; margin:2px 4px 2px 0; }
+  .tag { display:inline-block; background:var(--soft); color:#1d4ed8; border-radius:999px; padding:2px 11px; font-size:.8rem; margin:3px 4px 3px 0; }
   svg text { font-family:"Segoe UI", system-ui, sans-serif; }
   footer { text-align:center; color:var(--muted); font-size:.85rem; padding:30px; border-top:1px solid var(--line); }
+  @media (max-width: 900px) {
+    .side { position:sticky; top:0; inset:auto; width:auto; height:auto; display:flex; gap:4px; overflow-x:auto; padding:8px 10px; border-right:0; border-bottom:1px solid var(--line); }
+    .side .brand, .side .sub, .side .links { display:none; }
+    .side a { white-space:nowrap; flex:none; }
+    .page { margin-left:0; }
+    main { padding:18px 16px 60px; }
+    .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .hero h1 { font-size:1.6rem; }
+  }
 </style>
 </head>
 <body>
-<header><div class="wrap">
+<aside class="side">
+  <div class="brand">EGB 4143 Project</div>
+  <div class="sub">Smart Environmental Data Logger</div>
+  <a href="#overview">1. Overview</a><a href="#hardware">2. Hardware</a><a href="#software">3. Firmware</a><a href="#rtos">4. RTOS</a>
+  <a href="#cloud">5. Cloud</a><a href="#notify">6. Notifications</a><a href="#voice">7. Voice</a><a href="#ota">8. OTA</a>
+  <a href="#insights">9. Insights</a><a href="#recovery">10. Recovery</a><a href="#sim">11. Simulation</a><a href="#results">12. Results</a><a href="#video">13. Video</a>
+  <div class="links">
+    <a href="https://github.com/mariojablis/egb4143-env-logger">GitHub repository ↗</a>
+    <a href="#video">Video demonstration</a>
+  </div>
+</aside>
+<div class="page">
+<main>
+<div class="hero">
   <h1>Smart Environmental Data Logger</h1>
   <p>ESP32-C3 · ESP-IDF · FreeRTOS · ESP RainMaker · ESP Insights · Alexa / Google Assistant · OTA</p>
-  <p>EGB 4143 Real-Time Embedded Systems — Project, September 2026 Semester · Universiti Teknologi PETRONAS</p>
-  <p><strong>Mario Anak Jablis (22007680)</strong> · Instructor: Assoc Prof Ir. Dr. Mohd Zuki Yusoff</p>
-  <p><a style="color:#9fe0c2" href="https://github.com/mariojablis/egb4143-env-logger">GitHub repository</a> · <a style="color:#9fe0c2" href="#video">Video demonstration</a></p>
-</div></header>
-<nav><div class="wrap">
-  <a href="#overview">Overview</a><a href="#hardware">Hardware</a><a href="#software">Firmware</a><a href="#rtos">RTOS</a>
-  <a href="#cloud">Cloud</a><a href="#notify">Notifications</a><a href="#voice">Voice</a><a href="#ota">OTA</a>
-  <a href="#insights">Insights</a><a href="#recovery">Recovery</a><a href="#sim">Simulation</a><a href="#results">Results</a><a href="#video">Video</a>
-</div></nav>
-<main>
+  <p>EGB 4143 Real-Time Embedded Systems, September 2026 · Universiti Teknologi PETRONAS</p>
+  <p><strong style="color:#fff">Mario Anak Jablis (22007680)</strong> · Instructor: Assoc Prof Ir. Dr. Mohd Zuki Yusoff</p>
+  <div class="stats">
+    <div class="stat"><b>7</b><span>FreeRTOS tasks</span></div>
+    <div class="stat"><b>3 s</b><span>DHT11 sample period</span></div>
+    <div class="stat"><b>10 s</b><span>cloud report interval</span></div>
+    <div class="stat"><b>5→60 s</b><span>Wi-Fi retry backoff</span></div>
+  </div>
+</div>
+
 
 <section id="overview">
   <h2>1. Overview</h2>
@@ -67,18 +103,18 @@
   <div class="card">
   <svg viewBox="0 0 900 360" width="100%" role="img" aria-label="System block diagram">
     <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#475569"/></marker></defs>
-    <rect x="340" y="110" width="220" height="140" rx="12" fill="#10261f"/>
+    <rect x="340" y="110" width="220" height="140" rx="12" fill="#1e3a8a"/>
     <text x="450" y="160" fill="#fff" font-size="18" text-anchor="middle" font-weight="600">XIAO ESP32-C3</text>
-    <text x="450" y="185" fill="#b9d3c7" font-size="13" text-anchor="middle">FreeRTOS · 7 tasks</text>
-    <text x="450" y="205" fill="#b9d3c7" font-size="13" text-anchor="middle">Wi-Fi 2.4 GHz · BLE 5</text>
+    <text x="450" y="185" fill="#c7d6f5" font-size="13" text-anchor="middle">FreeRTOS · 7 tasks</text>
+    <text x="450" y="205" fill="#c7d6f5" font-size="13" text-anchor="middle">Wi-Fi 2.4 GHz · BLE 5</text>
     <g font-size="14" fill="#1d2330">
-      <rect x="30" y="30" width="200" height="50" rx="8" fill="#e7f3ee" stroke="#0b6e4f"/><text x="130" y="60" text-anchor="middle">DHT11 temp/humidity</text>
-      <rect x="30" y="100" width="200" height="50" rx="8" fill="#e7f3ee" stroke="#0b6e4f"/><text x="130" y="130" text-anchor="middle">USB-C 5 V power</text>
-      <rect x="30" y="170" width="200" height="50" rx="8" fill="#e7f3ee" stroke="#0b6e4f"/><text x="130" y="200" text-anchor="middle">Wi-Fi reset button</text>
-      <rect x="30" y="240" width="200" height="50" rx="8" fill="#e7f3ee" stroke="#0b6e4f"/><text x="130" y="270" text-anchor="middle">BOOT button (mute)</text>
-      <rect x="670" y="30" width="200" height="50" rx="8" fill="#fdeee5" stroke="#c2410c"/><text x="770" y="60" text-anchor="middle">OLED 128×32 (I²C)</text>
-      <rect x="670" y="100" width="200" height="50" rx="8" fill="#fdeee5" stroke="#c2410c"/><text x="770" y="130" text-anchor="middle">Light LED · Fan LED</text>
-      <rect x="670" y="170" width="200" height="50" rx="8" fill="#fdeee5" stroke="#c2410c"/><text x="770" y="200" text-anchor="middle">Buzzer (PWM)</text>
+      <rect x="30" y="30" width="200" height="50" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="130" y="60" text-anchor="middle">DHT11 temp/humidity</text>
+      <rect x="30" y="100" width="200" height="50" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="130" y="130" text-anchor="middle">USB-C 5 V power</text>
+      <rect x="30" y="170" width="200" height="50" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="130" y="200" text-anchor="middle">Wi-Fi reset button</text>
+      <rect x="30" y="240" width="200" height="50" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="130" y="270" text-anchor="middle">BOOT button (mute)</text>
+      <rect x="670" y="30" width="200" height="50" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="770" y="60" text-anchor="middle">OLED 128×32 (I²C)</text>
+      <rect x="670" y="100" width="200" height="50" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="770" y="130" text-anchor="middle">Light LED · Fan LED</text>
+      <rect x="670" y="170" width="200" height="50" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="770" y="200" text-anchor="middle">Buzzer (PWM)</text>
       <rect x="670" y="250" width="200" height="80" rx="8" fill="#eef2ff" stroke="#4338ca"/><text x="770" y="278" text-anchor="middle">RainMaker cloud</text><text x="770" y="298" text-anchor="middle" font-size="12">App · Alexa · Google</text><text x="770" y="316" text-anchor="middle" font-size="12">OTA · Insights</text>
     </g>
     <g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)">
@@ -130,27 +166,27 @@
   <h2>4. RTOS implementation</h2>
   <div class="card">
   <svg viewBox="0 0 900 330" width="100%" role="img" aria-label="Task communication diagram">
-    <defs><marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#0b6e4f"/></marker></defs>
+    <defs><marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2563eb"/></marker></defs>
     <g font-size="13">
-      <rect x="20" y="20" width="150" height="40" rx="6" fill="#f1f4f2" stroke="#94a3b8"/><text x="95" y="45" text-anchor="middle">SW timer 3 s</text>
-      <rect x="230" y="20" width="160" height="40" rx="6" fill="#10261f"/><text x="310" y="45" text-anchor="middle" fill="#fff">T1 Sensor (P5)</text>
-      <rect x="470" y="20" width="160" height="40" rx="6" fill="#10261f"/><text x="550" y="45" text-anchor="middle" fill="#fff">T2 Cloud (P4)</text>
-      <rect x="470" y="90" width="160" height="40" rx="6" fill="#10261f"/><text x="550" y="115" text-anchor="middle" fill="#fff">T3 Alert (P6)</text>
-      <rect x="470" y="160" width="160" height="40" rx="6" fill="#10261f"/><text x="550" y="185" text-anchor="middle" fill="#fff">T7 Display (P3)</text>
-      <rect x="20" y="230" width="150" height="40" rx="6" fill="#f1f4f2" stroke="#94a3b8"/><text x="95" y="255" text-anchor="middle" font-size="12">write_cb · BOOT btn</text>
-      <rect x="230" y="230" width="160" height="40" rx="6" fill="#10261f"/><text x="310" y="255" text-anchor="middle" fill="#fff">T4 Control (P5)</text>
-      <rect x="20" y="160" width="150" height="40" rx="6" fill="#f1f4f2" stroke="#94a3b8"/><text x="95" y="185" text-anchor="middle" font-size="12">Wi-Fi/MQTT · SW1</text>
-      <rect x="230" y="160" width="160" height="40" rx="6" fill="#10261f"/><text x="310" y="185" text-anchor="middle" fill="#fff">T6 Conn (P4)</text>
-      <rect x="20" y="290" width="150" height="34" rx="6" fill="#f1f4f2" stroke="#94a3b8"/><text x="95" y="312" text-anchor="middle" font-size="12">OTA events</text>
-      <rect x="230" y="290" width="160" height="34" rx="6" fill="#10261f"/><text x="310" y="312" text-anchor="middle" fill="#fff">T5 OTA (P2)</text>
+      <rect x="20" y="20" width="150" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="95" y="45" text-anchor="middle">SW timer 3 s</text>
+      <rect x="230" y="20" width="160" height="40" rx="6" fill="#1e3a8a"/><text x="310" y="45" text-anchor="middle" fill="#fff">T1 Sensor (P5)</text>
+      <rect x="470" y="20" width="160" height="40" rx="6" fill="#1e3a8a"/><text x="550" y="45" text-anchor="middle" fill="#fff">T2 Cloud (P4)</text>
+      <rect x="470" y="90" width="160" height="40" rx="6" fill="#1e3a8a"/><text x="550" y="115" text-anchor="middle" fill="#fff">T3 Alert (P6)</text>
+      <rect x="470" y="160" width="160" height="40" rx="6" fill="#1e3a8a"/><text x="550" y="185" text-anchor="middle" fill="#fff">T7 Display (P3)</text>
+      <rect x="20" y="230" width="150" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="95" y="255" text-anchor="middle" font-size="12">write_cb · BOOT btn</text>
+      <rect x="230" y="230" width="160" height="40" rx="6" fill="#1e3a8a"/><text x="310" y="255" text-anchor="middle" fill="#fff">T4 Control (P5)</text>
+      <rect x="20" y="160" width="150" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="95" y="185" text-anchor="middle" font-size="12">Wi-Fi/MQTT · SW1</text>
+      <rect x="230" y="160" width="160" height="40" rx="6" fill="#1e3a8a"/><text x="310" y="185" text-anchor="middle" fill="#fff">T6 Conn (P4)</text>
+      <rect x="20" y="290" width="150" height="34" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="95" y="312" text-anchor="middle" font-size="12">OTA events</text>
+      <rect x="230" y="290" width="160" height="34" rx="6" fill="#1e3a8a"/><text x="310" y="312" text-anchor="middle" fill="#fff">T5 OTA (P2)</text>
       <rect x="700" y="60" width="180" height="200" rx="10" fill="#eef2ff" stroke="#4338ca"/><text x="790" y="90" text-anchor="middle" font-weight="600">eg_sys</text>
       <text x="790" y="120" text-anchor="middle">WIFI_UP</text><text x="790" y="145" text-anchor="middle">CLOUD_UP</text><text x="790" y="170" text-anchor="middle">PROVISIONING</text><text x="790" y="195" text-anchor="middle">OTA_ACTIVE</text><text x="790" y="220" text-anchor="middle">ALARM</text>
     </g>
-    <g stroke="#0b6e4f" stroke-width="2" fill="none" marker-end="url(#b)" font-size="11">
+    <g stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#b)" font-size="11">
       <path d="M170 40 L230 40"/><path d="M390 35 L470 35"/><path d="M390 50 L470 105"/><path d="M390 58 L470 175"/>
       <path d="M170 250 L230 250"/><path d="M170 180 L230 180"/><path d="M170 307 L230 307"/><path d="M390 170 L470 40"/>
     </g>
-    <g font-size="11" fill="#0b6e4f">
+    <g font-size="11" fill="#2563eb">
       <text x="178" y="32">sem</text><text x="405" y="28">q_cloud</text><text x="410" y="78">q_alert</text><text x="405" y="135">notify</text>
       <text x="180" y="243">q_ctrl</text><text x="180" y="173">q_net</text><text x="180" y="301">q_ota</text><text x="400" y="100">notify</text>
     </g>
@@ -323,7 +359,7 @@
   .simcol h4:first-child { margin-top:0; }
   .simcol h5 { margin:14px 0 6px; font-size:.85rem; }
   .simcol button { display:block; width:100%; margin:4px 0; padding:7px 8px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:7px; cursor:pointer; font:inherit; font-size:.85rem; text-align:left; }
-  .simcol button:hover:not(:disabled) { border-color:var(--accent); background:#eef7f3; }
+  .simcol button:hover:not(:disabled) { border-color:var(--accent); background:#eff6ff; }
   .simcol button:disabled { opacity:.45; cursor:not-allowed; }
   .btn2 { display:grid; grid-template-columns:1fr 1fr; gap:4px; } .btn2 button { margin:0; text-align:center; }
   .ghost { background:transparent !important; }
@@ -332,34 +368,34 @@
   .row { display:flex; gap:10px; align-items:center; justify-content:space-between; }
   .hint { font-size:.75rem; color:var(--muted); margin:2px 0 0; }
   .bar { height:6px; background:#e2e8f0; border-radius:4px; overflow:hidden; margin-top:4px; } .bar div { height:100%; width:0; background:var(--accent); transition:width .2s; }
-  .board { background:#0f2a22; color:#d7efe6; border-color:#0f2a22; }
-  .board h4, .board h5 { color:#9fd3bd; }
-  .pill { font-size:.72rem; padding:1px 8px; border-radius:999px; background:#1f4a3b; color:#bff0da; text-transform:none; letter-spacing:0; margin-left:6px; }
+  .board { background:#0f172a; color:#e2e8f0; border-color:#0f172a; }
+  .board h4, .board h5 { color:#93c5fd; }
+  .pill { font-size:.72rem; padding:1px 8px; border-radius:999px; background:#1e3a8a; color:#dbeafe; text-transform:none; letter-spacing:0; margin-left:6px; }
   .oledwrap { background:#000; border:6px solid #1a1f24; border-radius:6px; padding:6px; }
   #oled { width:100%; display:block; image-rendering:pixelated; }
   .outs { display:flex; justify-content:space-around; margin:14px 0 4px; }
-  .out { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.82rem; } .out small { color:#8fbfaa; }
+  .out { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.82rem; } .out small { color:#94a3b8; }
   .led { width:22px; height:22px; border-radius:50%; border:2px solid #334; background:#222; transition:all .1s; }
   .led.red.on { background:#ff3b3b; box-shadow:0 0 14px 4px rgba(255,60,60,.7); }
   .led.green.on { background:#39ff7a; box-shadow:0 0 14px 4px rgba(57,255,122,.6); }
   .buz { width:30px; height:30px; border-radius:50%; background:#222; border:2px solid #334; display:flex; align-items:center; justify-content:center; color:#555; font-size:16px; }
   .buz.on { background:#ffb020; color:#3b2600; box-shadow:0 0 16px 6px rgba(255,176,32,.6); }
   .tasks, .bits { display:flex; flex-wrap:wrap; gap:5px; }
-  .tk { font-size:.75rem; padding:3px 7px; border-radius:6px; background:#173a2f; border:1px solid #2b5a4a; transition:background .5s, box-shadow .5s; }
-  .tk.hot { background:#3ddc97; color:#04261a; box-shadow:0 0 10px rgba(61,220,151,.8); transition:none; }
-  .bt { font-size:.72rem; font-family:Consolas, monospace; padding:2px 6px; border-radius:5px; background:#13241e; color:#5d7f72; border:1px solid #23443a; }
+  .tk { font-size:.75rem; padding:3px 7px; border-radius:6px; background:#1e293b; border:1px solid #334155; transition:background .5s, box-shadow .5s; }
+  .tk.hot { background:#60a5fa; color:#0b1a3a; box-shadow:0 0 10px rgba(96,165,250,.8); transition:none; }
+  .bt { font-size:.72rem; font-family:Consolas, monospace; padding:2px 6px; border-radius:5px; background:#111827; color:#64748b; border:1px solid #1f2937; }
   .bt.on { background:#f5d90a; color:#2b2400; border-color:#f5d90a; }
   .phone { background:#f4f6fb; border-radius:22px; border:6px solid #1d2330; }
   .phbar { font-weight:600; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
-  .pill.off { background:#fde2e2; color:#9b1c1c; } .pill.onl { background:#d9f7e8; color:#0b6e4f; }
+  .pill.off { background:#fde2e2; color:#9b1c1c; } .pill.onl { background:#d9f7e8; color:#2563eb; }
   .card2 { background:#fff; border-radius:12px; padding:10px 12px; margin:8px 0; box-shadow:0 1px 3px rgba(0,0,0,.08); }
   .ct { font-weight:600; font-size:.85rem; color:var(--muted); }
   .big { font-size:1.3rem; font-weight:600; margin:2px 0; }
   .sws { display:flex; justify-content:space-between; }
   .phone fieldset:disabled, .phone .dis { opacity:.45; }
   .notes { max-height:190px; overflow-y:auto; }
-  .nt { background:#fff; border-left:4px solid var(--accent2); border-radius:8px; padding:6px 8px; margin:6px 0; font-size:.8rem; box-shadow:0 1px 2px rgba(0,0,0,.08); animation:pop .35s; }
-  .nt.ok { border-left-color:var(--accent); }
+  .nt { background:#fff; border-left:4px solid #dc2626; border-radius:8px; padding:6px 8px; margin:6px 0; font-size:.8rem; box-shadow:0 1px 2px rgba(0,0,0,.08); animation:pop .35s; }
+  .nt.ok { border-left-color:#16a34a; }
   .nt small { color:var(--muted); display:block; }
   @keyframes pop { from { transform:translateY(-6px); opacity:0; } to { transform:none; opacity:1; } }
   .mon { border-radius:10px; overflow:hidden; border:1px solid #1e293b; }
@@ -729,5 +765,14 @@
 </section>
 </main>
 <footer>Mario Anak Jablis (22007680) · EGB 4143 Real-Time Embedded Systems · Universiti Teknologi PETRONAS · 2026</footer>
+</div>
+<script>
+{
+  const links=[...document.querySelectorAll('.side a[href^="#"]')];
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on');}}},{rootMargin:'-20% 0px -70% 0px'});
+  document.querySelectorAll('main section[id]').forEach(s=>io.observe(s));
+}
+</script>
 </body>
 </html>
