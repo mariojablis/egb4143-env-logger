@@ -5,7 +5,7 @@ Mario Anak Jablis (22007680)
 
 An IoT environmental logger built on a **Seeed XIAO ESP32-C3**. It measures temperature and humidity with a single DHT11 sensor, shows them on an OLED, streams them to the **ESP RainMaker** app, sends **push notifications** when limits are crossed, accepts **Alexa / Google Assistant** voice commands, updates itself **over the air**, and reports device health to **ESP Insights**. The firmware is built with **ESP-IDF** (no Arduino) and is structured as **seven FreeRTOS tasks** that talk to each other through queues, an event group, a mutex, a binary semaphore and task notifications. No task uses busy-wait delays.
 
-📄 **Web report:** `https://<your-github-username>.github.io/<repo-name>/` · 🎬 **Video:** `<YouTube link>`
+📄 **Web report:** `https://mariojablis.github.io/egb4143-env-logger/` · 🎬 **Video:** `<YouTube link>`
 
 ---
 
