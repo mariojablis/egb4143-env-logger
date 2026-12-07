@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Environmental Data Logger — EGB 4143 Project Report</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5b6475; --line:#e3e6ec; --bg:#fbfbfc; --accent:#0b6e4f; --accent2:#c2410c; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#10261f; color:#eef5f1; padding:56px 24px 40px; }
+  header .wrap { max-width:960px; margin:0 auto; }
+  header h1 { margin:0 0 8px; font-size:2.1rem; letter-spacing:-.01em; }
+  header p { margin:4px 0; color:#b9d3c7; }
+  nav { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line); z-index:5; }
+  nav .wrap { max-width:960px; margin:0 auto; display:flex; gap:18px; overflow-x:auto; padding:10px 24px; }
+  nav a { color:var(--muted); text-decoration:none; white-space:nowrap; font-size:.92rem; }
+  nav a:hover { color:var(--accent); }
+  main { max-width:960px; margin:0 auto; padding:16px 24px 80px; }
+  section { padding-top:28px; }
+  h2 { font-size:1.45rem; border-bottom:2px solid var(--accent); display:inline-block; padding-bottom:2px; }
+  h3 { font-size:1.1rem; margin-top:24px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0; background:var(--card); font-size:.93rem; }
+  th, td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:#f1f4f2; }
+  code, pre { font-family:Consolas, "Cascadia Code", monospace; font-size:.88rem; }
+  pre { background:#0f172a; color:#e2e8f0; padding:14px; border-radius:8px; overflow-x:auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  .ph { border:2px dashed #b8c0cc; border-radius:10px; min-height:200px; display:flex; align-items:center; justify-content:center; color:var(--muted); text-align:center; padding:12px; background:#fff; }
+  .ph img { max-width:100%; border-radius:8px; }
+  .video { position:relative; padding-top:56.25%; border-radius:10px; overflow:hidden; background:#000; }
+  .video iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .tag { display:inline-block; background:#e7f3ee; color:var(--accent); border-radius:999px; padding:2px 10px; font-size:.8rem; margin:2px 4px 2px 0; }
+  svg text { font-family:"Segoe UI", system-ui, sans-serif; }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:30px; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Smart Environmental Data Logger</h1>
+  <p>ESP32-C3 · ESP-IDF · FreeRTOS · ESP RainMaker · ESP Insights · Alexa / Google Assistant · OTA</p>
+  <p>EGB 4143 Real-Time Embedded Systems — Project, September 2026 Semester · Universiti Teknologi PETRONAS</p>
+  <p><strong>Mario Anak Jablis (22007680)</strong> · Instructor: Assoc Prof Ir. Dr. Mohd Zuki Yusoff</p>
+  <p><a style="color:#9fe0c2" href="https://github.com/YOUR-USERNAME/egb4143-env-logger">GitHub repository</a> · <a style="color:#9fe0c2" href="#video">Video demonstration</a></p>
+</div></header>
+<nav><div class="wrap">
+  <a href="#overview">Overview</a><a href="#hardware">Hardware</a><a href="#software">Firmware</a><a href="#rtos">RTOS</a>
+  <a href="#cloud">Cloud</a><a href="#notify">Notifications</a><a href="#voice">Voice</a><a href="#ota">OTA</a>
+  <a href="#insights">Insights</a><a href="#recovery">Recovery</a><a href="#sim">Simulation</a><a href="#results">Results</a><a href="#video">Video</a>
+</div></nav>
+<main>
+
+<section id="overview">
+  <h2>1. Overview</h2>
+  <p>This project is an IoT environmental monitor for a room, lab or server cabinet. A <b>Seeed XIAO ESP32-C3</b> reads a <b>DHT11</b> temperature-humidity sensor every 3 seconds, shows the readings on a 0.91″ OLED, and publishes them to the <b>ESP RainMaker</b> cloud. When a limit (set from the phone) is exceeded, the device sounds a buzzer and sends a <b>push notification</b>. Lights and a fan output can be controlled from the app or by <b>Alexa / Google Assistant</b>. The firmware can be upgraded <b>over the air</b>, and device health is visible on the <b>ESP Insights</b> dashboard.</p>
+  <p>The firmware is written in C with ESP-IDF and structured as seven cooperating FreeRTOS tasks. A dedicated connectivity task handles Wi-Fi and cloud recovery after power or router outages without blocking sensing, alarms or local control.</p>
+  <div>
+    <span class="tag">ESP32-C3 RISC-V 160 MHz</span><span class="tag">7 FreeRTOS tasks</span><span class="tag">5 queues</span><span class="tag">Event group</span>
+    <span class="tag">Mutex</span><span class="tag">Binary semaphore + SW timer</span><span class="tag">BLE provisioning</span><span class="tag">MQTT/TLS</span>
+  </div>
+</section>
+
+<section id="hardware">
+  <h2>2. Hardware design</h2>
+  <h3>2.1 Block diagram</h3>
+  <div class="card">
+  <svg viewBox="0 0 900 360" width="100%" role="img" aria-label="System block diagram">
+    <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#475569"/></marker></defs>
+    <rect x="340" y="110" width="220" height="140" rx="12" fill="#10261f"/>
+    <text x="450" y="160" fill="#fff" font-size="18" text-anchor="middle" font-weight="600">XIAO ESP32-C3</text>
+    <text x="450" y="185" fill="#b9d3c7" font-size="13" text-anchor="middle">FreeRTOS · 7 tasks</text>
+    <text x="450" y="205" fill="#b9d3c7" font-size="13" text-anchor="middle">Wi-Fi 2.4 GHz · BLE 5</text>
+    <g font-size="14" fill="#1d2330">
+      <rect x="30" y="30" width="200" height="50" rx="8" fill="#e7f3ee" stroke="#0b6e4f"/><text x="130" y="60" text-anchor="middle">DHT11 temp/humidity</text>
+      <rect x="30" y="100" width="200" height="50" rx="8" fill="#e7f3ee" stroke="#0b6e4f"/><text x="130" y="130" text-anchor="middle">USB-C 5 V power</text>
+      <rect x="30" y="170" width="200" height="50" rx="8" fill="#e7f3ee" stroke="#0b6e4f"/><text x="130" y="200" text-anchor="middle">Wi-Fi reset button</text>
+      <rect x="30" y="240" width="200" height="50" rx="8" fill="#e7f3ee" stroke="#0b6e4f"/><text x="130" y="270" text-anchor="middle">BOOT button (mute)</text>
+      <rect x="670" y="30" width="200" height="50" rx="8" fill="#fdeee5" stroke="#c2410c"/><text x="770" y="60" text-anchor="middle">OLED 128×32 (I²C)</text>
+      <rect x="670" y="100" width="200" height="50" rx="8" fill="#fdeee5" stroke="#c2410c"/><text x="770" y="130" text-anchor="middle">Light LED · Fan LED</text>
+      <rect x="670" y="170" width="200" height="50" rx="8" fill="#fdeee5" stroke="#c2410c"/><text x="770" y="200" text-anchor="middle">Buzzer (PWM)</text>
+      <rect x="670" y="250" width="200" height="80" rx="8" fill="#eef2ff" stroke="#4338ca"/><text x="770" y="278" text-anchor="middle">RainMaker cloud</text><text x="770" y="298" text-anchor="middle" font-size="12">App · Alexa · Google</text><text x="770" y="316" text-anchor="middle" font-size="12">OTA · Insights</text>
+    </g>
+    <g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)">
+      <path d="M230 55 L340 135"/><path d="M230 125 L340 160"/><path d="M230 195 L340 200"/><path d="M230 265 L340 230"/>
+      <path d="M560 135 L670 55"/><path d="M560 165 L670 125"/><path d="M560 200 L670 195"/><path d="M560 235 L670 285"/><path d="M670 300 L560 245"/>
+    </g>
+    <text x="300" y="345" font-size="12" fill="#5b6475">Inputs (green) → MCU → outputs (orange) · bidirectional MQTT/TLS link to cloud (blue)</text>
+  </svg>
+  </div>
+
+  <h3>2.2 Pin map and schematic</h3>
+  <table>
+    <tr><th>Component</th><th>XIAO pin</th><th>GPIO</th><th>Connection</th></tr>
+    <tr><td>DHT11 (Grove)</td><td>D2</td><td>GPIO4</td><td>SIG → D2, VCC → 3V3, GND → GND (open-drain, pull-up)</td></tr>
+    <tr><td>OLED SSD1306 0.91″</td><td>D4, D5</td><td>GPIO6, GPIO7</td><td>SDA → D4, SCK → D5, VCC → 3V3, GND → GND (I²C 400 kHz, addr 0x3C)</td></tr>
+    <tr><td>Light LED</td><td>D3</td><td>GPIO5</td><td>D3 → 220 Ω → LED → GND</td></tr>
+    <tr><td>Fan LED / relay</td><td>D0</td><td>GPIO2</td><td>D0 → 220 Ω → LED → GND</td></tr>
+    <tr><td>Buzzer</td><td>D7</td><td>GPIO20</td><td>D7 → buzzer + ; − → GND (LEDC PWM 2.7 kHz)</td></tr>
+    <tr><td>Wi-Fi reset button</td><td>D6</td><td>GPIO21</td><td>D6 → button → GND (internal pull-up, active-low)</td></tr>
+    <tr><td>BOOT button</td><td>D9</td><td>GPIO9</td><td>On-board</td></tr>
+  </table>
+  <div class="grid">
+    <div class="ph">[ Insert schematic image: docs/img/schematic.png ]</div>
+    <div class="ph">[ Insert photo of the prototype: docs/img/prototype.jpg ]</div>
+  </div>
+</section>
+
+<section id="software">
+  <h2>3. Firmware / software development</h2>
+  <h3>3.1 Toolchain and code structure</h3>
+  <p>ESP-IDF (VS Code extension) on Windows, target <code>esp32c3</code>. All application code is in <code>main/main.c</code>, organised into drivers (DHT11 bit-bang, SSD1306 over the new <code>i2c_master</code> API, LEDC buzzer, optional ADC one-shot), the RainMaker data model, the seven tasks, and <code>app_main()</code>. Espressif managed components provide RainMaker, BLE provisioning (<code>rmaker_app_network</code>), Insights and the reset button helper.</p>
+  <pre>main/main.c
+ ├─ Drivers        dht11_read() · oled_*() · buzzer
+ ├─ Data model     Room{Temperature, Humidity, Status, Temp Limit, Humidity Limit} · Light · Fan · Alarm
+ ├─ Tasks          T1 sensor · T2 cloud · T3 alert · T4 control · T5 ota · T6 conn · T7 display
+ ├─ Callbacks      write_cb (RainMaker) · sys_event_handler · button callbacks  → queues/bits only
+ └─ app_main()     NVS → RTOS objects → HW → events → RainMaker node → services → tasks → network</pre>
+  <h3>3.2 Start-up sequence</h3>
+  <ol>
+    <li>NVS init, then create the RTOS objects (event group, mutex, semaphore, five queues, two software timers).</li>
+    <li>Init the hardware and show the boot screen on the OLED.</li>
+    <li>Register the event handlers (Wi-Fi, IP, RainMaker, MQTT, provisioning, OTA).</li>
+    <li>Run <code>app_network_init()</code> → RainMaker node + 4 devices → OTA, schedules, timezone, system service → Insights.</li>
+    <li>Create the tasks and start the 3 s sampling timer → <code>esp_rmaker_start()</code> → <code>app_network_start()</code>. This runs asynchronously and returns immediately.</li>
+  </ol>
+</section>
+
+<section id="rtos">
+  <h2>4. RTOS implementation</h2>
+  <div class="card">
+  <svg viewBox="0 0 900 330" width="100%" role="img" aria-label="Task communication diagram">
+    <defs><marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#0b6e4f"/></marker></defs>
+    <g font-size="13">
+      <rect x="20" y="20" width="150" height="40" rx="6" fill="#f1f4f2" stroke="#94a3b8"/><text x="95" y="45" text-anchor="middle">SW timer 3 s</text>
+      <rect x="230" y="20" width="160" height="40" rx="6" fill="#10261f"/><text x="310" y="45" text-anchor="middle" fill="#fff">T1 Sensor (P5)</text>
+      <rect x="470" y="20" width="160" height="40" rx="6" fill="#10261f"/><text x="550" y="45" text-anchor="middle" fill="#fff">T2 Cloud (P4)</text>
+      <rect x="470" y="90" width="160" height="40" rx="6" fill="#10261f"/><text x="550" y="115" text-anchor="middle" fill="#fff">T3 Alert (P6)</text>
+      <rect x="470" y="160" width="160" height="40" rx="6" fill="#10261f"/><text x="550" y="185" text-anchor="middle" fill="#fff">T7 Display (P3)</text>
+      <rect x="20" y="230" width="150" height="40" rx="6" fill="#f1f4f2" stroke="#94a3b8"/><text x="95" y="255" text-anchor="middle" font-size="12">write_cb · BOOT btn</text>
+      <rect x="230" y="230" width="160" height="40" rx="6" fill="#10261f"/><text x="310" y="255" text-anchor="middle" fill="#fff">T4 Control (P5)</text>
+      <rect x="20" y="160" width="150" height="40" rx="6" fill="#f1f4f2" stroke="#94a3b8"/><text x="95" y="185" text-anchor="middle" font-size="12">Wi-Fi/MQTT · SW1</text>
+      <rect x="230" y="160" width="160" height="40" rx="6" fill="#10261f"/><text x="310" y="185" text-anchor="middle" fill="#fff">T6 Conn (P4)</text>
+      <rect x="20" y="290" width="150" height="34" rx="6" fill="#f1f4f2" stroke="#94a3b8"/><text x="95" y="312" text-anchor="middle" font-size="12">OTA events</text>
+      <rect x="230" y="290" width="160" height="34" rx="6" fill="#10261f"/><text x="310" y="312" text-anchor="middle" fill="#fff">T5 OTA (P2)</text>
+      <rect x="700" y="60" width="180" height="200" rx="10" fill="#eef2ff" stroke="#4338ca"/><text x="790" y="90" text-anchor="middle" font-weight="600">eg_sys</text>
+      <text x="790" y="120" text-anchor="middle">WIFI_UP</text><text x="790" y="145" text-anchor="middle">CLOUD_UP</text><text x="790" y="170" text-anchor="middle">PROVISIONING</text><text x="790" y="195" text-anchor="middle">OTA_ACTIVE</text><text x="790" y="220" text-anchor="middle">ALARM</text>
+    </g>
+    <g stroke="#0b6e4f" stroke-width="2" fill="none" marker-end="url(#b)" font-size="11">
+      <path d="M170 40 L230 40"/><path d="M390 35 L470 35"/><path d="M390 50 L470 105"/><path d="M390 58 L470 175"/>
+      <path d="M170 250 L230 250"/><path d="M170 180 L230 180"/><path d="M170 307 L230 307"/><path d="M390 170 L470 40"/>
+    </g>
+    <g font-size="11" fill="#0b6e4f">
+      <text x="178" y="32">sem</text><text x="405" y="28">q_cloud</text><text x="410" y="78">q_alert</text><text x="405" y="135">notify</text>
+      <text x="180" y="243">q_ctrl</text><text x="180" y="173">q_net</text><text x="180" y="301">q_ota</text><text x="400" y="100">notify</text>
+    </g>
+  </svg>
+  </div>
+  <table>
+    <tr><th>Task</th><th>Priority</th><th>Waits on</th><th>Responsibility</th></tr>
+    <tr><td>T1 Sensor Reading</td><td>5</td><td>Binary semaphore given by a 3 s FreeRTOS software timer</td><td>Reads the DHT11, updates the shared state under the mutex, fans the sample out to <code>q_cloud</code>/<code>q_alert</code>, notifies the display</td></tr>
+    <tr><td>T2 Cloud Communication</td><td>4</td><td><code>q_cloud</code> + task notification</td><td>Batches parameter updates into one MQTT report (≤ 1 per 10 s), re-syncs after reconnect, sends Insights metrics</td></tr>
+    <tr><td>T3 Push Notification</td><td>6 (highest)</td><td><code>q_alert</code></td><td>Threshold + hysteresis, <code>esp_rmaker_raise_alert()</code>, offline queuing, 5-min reminders, alarm buzzer</td></tr>
+    <tr><td>T4 Voice / Control</td><td>5</td><td><code>q_ctrl</code></td><td>Executes commands from the app, Alexa, Google and the buttons; reports state back</td></tr>
+    <tr><td>T5 OTA Update</td><td>2</td><td><code>q_ota</code></td><td>Reacts to OTA start/success/failure, pauses sampling, shows status</td></tr>
+    <tr><td>T6 Connectivity</td><td>4</td><td><code>q_net</code> with timeout (watchdog)</td><td>Event-driven Wi-Fi/MQTT recovery, exponential backoff, button re-handshake, RSSI</td></tr>
+    <tr><td>T7 Display</td><td>3</td><td>Task notification (1 s fallback)</td><td>Renders 4 OLED lines: data, limits, connectivity, status/alarm</td></tr>
+  </table>
+  <p><b>Design rules:</b> callbacks (RainMaker write callback, event handlers, button callbacks) never block. They only post to a queue or set an event bit. The only RTOS sleep is the 20 ms DHT11 start pulse. The short 4–5 ms timing-critical bit read runs inside a critical section. The shared <code>app_state_t</code> is guarded by a mutex, and readers take a snapshot copy.</p>
+</section>
+
+<section id="cloud">
+  <h2>5. Cloud integration (ESP RainMaker)</h2>
+  <p>The node exposes four devices. <b>Room</b> (<code>esp.device.temperature-sensor</code>) holds Temperature, Humidity (time series), Status, and the writable, persisted sliders <i>Temp Limit</i> and <i>Humidity Limit</i>. <b>Light</b> is a lightbulb, <b>Fan</b> is a fan and <b>Alarm</b> is a switch. Provisioning uses BLE with a QR code and Security 2. Claiming is done by the phone app. Schedules, timezone and system services (reboot / Wi-Fi reset / factory reset from the app) are enabled.</p>
+  <div class="grid">
+    <div class="ph">[ Screenshot: RainMaker app device list ]</div>
+    <div class="ph">[ Screenshot: Room device with temperature chart ]</div>
+  </div>
+</section>
+
+<section id="notify">
+  <h2>6. Push notifications</h2>
+  <p>T3 compares every sample with the current limits. When the temperature crosses the limit, it raises <code>"Warning! High Temperature Detected: 40.0°C"</code> through <code>esp_rmaker_raise_alert()</code>. The alarm clears only after the value drops 1 °C below the limit (3 % for humidity), so values hovering around the limit don't spam notifications. If the cloud is offline, the latest message is held and sent when MQTT reconnects. A reminder is sent every 5 minutes while the condition persists. A DHT11 fault (5 failed reads in a row) also triggers a notification.</p>
+  <div class="grid"><div class="ph">[ Screenshot: phone notification ]</div><div class="ph">[ Photo: OLED showing alarm line ]</div></div>
+</section>
+
+<section id="voice">
+  <h2>7. Voice services integration</h2>
+  <p>The RainMaker account is linked to <b>Amazon Alexa</b> / <b>Google Home</b> (RainMaker app → Settings → Voice Services). Standard device types map automatically to voice traits, so commands reach the node as ordinary parameter writes and are handled by T4.</p>
+  <table>
+    <tr><th>Command</th><th>Effect</th></tr>
+    <tr><td>“Hey Google, turn on the fan”</td><td>Fan LED on, state reported back</td></tr>
+    <tr><td>“Alexa, turn off the light”</td><td>Light LED off</td></tr>
+    <tr><td>“Alexa, turn off the alarm”</td><td>Alarm disabled (buzzer silenced)</td></tr>
+    <tr><td>“Alexa, what's the temperature in Room?”</td><td>Alexa reads the reported temperature</td></tr>
+  </table>
+</section>
+
+<section id="ota">
+  <h2>8. OTA firmware updates</h2>
+  <p>The flash holds two 1.875 MB OTA slots (<code>partitions.csv</code>). <code>esp_rmaker_ota_enable_default()</code> lets the dashboard push images. Bootloader rollback is enabled, so a new image that fails to come up is reverted automatically. Demo: v1.0.0 → v1.1.0 applies a new temperature calibration offset (<code>TEMP_CAL_OFFSET_C</code>), and the new version appears in the monitor and in the app's node details.</p>
+  <div class="grid"><div class="ph">[ Screenshot: RainMaker dashboard OTA job ]</div><div class="ph">[ Screenshot: monitor after OTA showing new version ]</div></div>
+</section>
+
+<section id="insights">
+  <h2>9. Dashboard — ESP Insights</h2>
+  <p>Insights runs over the RainMaker MQTT connection. It reports reboot reasons, crash backtraces, error/warning logs, heap and Wi-Fi metrics (RSSI, disconnects), and two custom metrics, <code>temp</code> and <code>hum</code>, registered with <code>esp_diag_metrics_register()</code>.</p>
+  <div class="grid"><div class="ph">[ Screenshot: Insights node overview ]</div><div class="ph">[ Screenshot: Insights metrics graph ]</div></div>
+</section>
+
+<section id="recovery">
+  <h2>10. Wi-Fi recovery and the reset / re-handshake button</h2>
+  <table>
+    <tr><th>Situation</th><th>Behaviour</th></tr>
+    <tr><td>Power restored</td><td>Boots and starts the network asynchronously. Sensing, OLED and alarms work immediately, and the node reconnects when the hotspot is available.</td></tr>
+    <tr><td>Router / hotspot lost</td><td>Disconnect event → T6. Auto-reconnect plus a backoff watchdog (5 → 10 → 20 → 40 → 60 s). MQTT reconnects, then T2 re-syncs values and T3 sends queued alerts.</td></tr>
+    <tr><td>Button click</td><td>Manual re-handshake: Wi-Fi disconnect → reconnect → MQTT handshake, or an immediate retry when offline.</td></tr>
+    <tr><td>Hold 3 s</td><td>Wi-Fi credentials erased → reboot → BLE provisioning (change hotspot).</td></tr>
+    <tr><td>Hold 10 s</td><td>Factory reset (unlinks the node from the user).</td></tr>
+  </table>
+</section>
+
+<section id="sim">
+  <h2>11. Interactive simulation</h2>
+  <p>This simulation runs the same decision logic as <code>main.c</code>: the 3 s sampling timer, the alert thresholds with hysteresis, the 10 s cloud report limit, the Wi-Fi backoff, the buttons and OTA. Change an input on the left and watch the OLED, LEDs, buzzer, task activity, phone and serial monitor respond. Use the speed selector to skip waiting.</p>
+
+  <div class="sim">
+    <!-- ============ INPUTS ============ -->
+    <div class="simcol">
+      <h4>Environment (DHT11)</h4>
+      <label class="rng">Temperature <b><output id="oT">28.0</output> °C</b>
+        <input type="range" id="inT" min="15" max="50" step="0.5" value="28"></label>
+      <label class="rng">Humidity <b><output id="oH">65</output> %</b>
+        <input type="range" id="inH" min="20" max="95" step="1" value="65"></label>
+      <label class="tg"><input type="checkbox" id="inDht" checked> DHT11 SIG wire connected</label>
+
+      <h4>Network &amp; power</h4>
+      <label class="tg"><input type="checkbox" id="inRouter" checked> Router / hotspot ON</label>
+      <button id="bPower">Power cut (unplug + replug USB)</button>
+
+      <h4>Buttons on the board</h4>
+      <div class="btn2">
+        <button id="bD6">D6 click</button><button id="bD6h">D6 hold 3 s</button>
+        <button id="bBoot">BOOT click</button><button id="bBoot2">BOOT double</button>
+      </div>
+      <p class="hint">D6: re-handshake / Wi-Fi reset · BOOT: mute alarm / toggle Light</p>
+
+      <h4>RainMaker dashboard</h4>
+      <button id="bOta">Start OTA → v1.1.0</button>
+      <div class="bar"><div id="otaBar"></div></div>
+
+      <h4>Simulation</h4>
+      <div class="row">
+        <label>Speed <select id="spd"><option value="1">×1 (real time)</option><option value="3">×3</option><option value="10" selected>×10</option></select></label>
+        <label class="tg"><input type="checkbox" id="snd"> Sound</label>
+      </div>
+      <button id="bReset" class="ghost">Reset simulation</button>
+    </div>
+
+    <!-- ============ BOARD ============ -->
+    <div class="simcol board">
+      <h4>XIAO ESP32-C3 <span id="verTag" class="pill">fw 1.0.0</span></h4>
+      <div class="oledwrap"><canvas id="oled" width="384" height="96" aria-label="OLED 128x32 display"></canvas></div>
+      <div class="outs">
+        <div class="out"><span id="ledL" class="led red"></span>Light<small>D3</small></div>
+        <div class="out"><span id="ledF" class="led green"></span>Fan<small>D0</small></div>
+        <div class="out"><span id="buz" class="buz">♪</span>Buzzer<small>D7</small></div>
+      </div>
+      <h5>FreeRTOS tasks <small>(flash = task ran)</small></h5>
+      <div class="tasks" id="tasks"></div>
+      <h5>Event group <code>eg_sys</code></h5>
+      <div class="bits" id="bits"></div>
+    </div>
+
+    <!-- ============ PHONE ============ -->
+    <div class="simcol phone">
+      <div class="phbar">ESP RainMaker <span id="onl" class="pill off">Offline</span></div>
+      <div id="provCard" class="card2" hidden>
+        <b>New device found</b><br><small>PROV_a1b2c3 · BLE</small>
+        <button id="bProv">Scan QR &amp; add device</button>
+      </div>
+      <div class="card2">
+        <div class="ct">Room</div>
+        <div class="big"><span id="aT">--.-</span> °C · <span id="aH">--</span> %</div>
+        <div>Status: <b id="aS">—</b></div>
+        <small id="aAge">no data yet</small>
+        <label class="rng">Temp Limit <b><output id="oTL">35</output> °C</b>
+          <input type="range" id="aTL" min="20" max="60" step="0.5" value="35"></label>
+        <label class="rng">Humidity Limit <b><output id="oHL">85</output> %</b>
+          <input type="range" id="aHL" min="30" max="95" step="1" value="85"></label>
+      </div>
+      <div class="card2 sws">
+        <label class="tg"><input type="checkbox" id="aL"> Light</label>
+        <label class="tg"><input type="checkbox" id="aF"> Fan</label>
+        <label class="tg"><input type="checkbox" id="aA" checked> Alarm</label>
+      </div>
+      <button id="bVoice">🎙 “Hey Google, turn on the fan”</button>
+      <div class="ct" style="margin-top:10px">Notifications</div>
+      <div id="notes" class="notes"><small>None yet</small></div>
+    </div>
+  </div>
+
+  <div class="mon">
+    <div class="monbar">Serial monitor (USB) <button id="bClr" class="ghost sm">Clear</button></div>
+    <pre id="log"></pre>
+  </div>
+
+  <h3>Things to try</h3>
+  <ol>
+    <li>Drag <b>Temperature</b> above 35 °C. On the next sample, T3 raises the alarm: the buzzer beeps, the OLED line blinks and the phone gets the warning. Click <b>BOOT</b> to mute.</li>
+    <li>Lower <b>Temp Limit</b> in the phone panel. The change only takes effect at the next 3 s sample, which shows the queue-driven design.</li>
+    <li>Switch the <b>router OFF</b>, then cross a limit. Sampling and the alarm keep working, the alert is queued, and T6 retries with backoff (5 → 10 → 20 … 60 s). Switch it ON and the queued notification is delivered.</li>
+    <li>Click <b>Start OTA</b>, then turn the router off halfway. The update fails and the board resumes normal operation. Run it again with the router on to reach v1.1.0, which reads 0.5 °C lower because of the new calibration.</li>
+    <li>Unplug the <b>DHT11</b>. After 5 failed reads you get a <i>Sensor fault</i> alert. Plug it back in to get the <i>recovered</i> alert.</li>
+  </ol>
+</section>
+
+<style>
+  .sim { display:grid; grid-template-columns: 250px 1fr 270px; gap:14px; margin:16px 0; }
+  @media (max-width: 900px) { .sim { grid-template-columns: 1fr; } }
+  .simcol { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:.9rem; }
+  .simcol h4 { margin:12px 0 6px; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .simcol h4:first-child { margin-top:0; }
+  .simcol h5 { margin:14px 0 6px; font-size:.85rem; }
+  .simcol button { display:block; width:100%; margin:4px 0; padding:7px 8px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:7px; cursor:pointer; font:inherit; font-size:.85rem; text-align:left; }
+  .simcol button:hover:not(:disabled) { border-color:var(--accent); background:#eef7f3; }
+  .simcol button:disabled { opacity:.45; cursor:not-allowed; }
+  .btn2 { display:grid; grid-template-columns:1fr 1fr; gap:4px; } .btn2 button { margin:0; text-align:center; }
+  .ghost { background:transparent !important; }
+  .rng { display:block; margin:6px 0; } .rng input { width:100%; }
+  .tg { display:flex; align-items:center; gap:6px; margin:4px 0; cursor:pointer; }
+  .row { display:flex; gap:10px; align-items:center; justify-content:space-between; }
+  .hint { font-size:.75rem; color:var(--muted); margin:2px 0 0; }
+  .bar { height:6px; background:#e2e8f0; border-radius:4px; overflow:hidden; margin-top:4px; } .bar div { height:100%; width:0; background:var(--accent); transition:width .2s; }
+  .board { background:#0f2a22; color:#d7efe6; border-color:#0f2a22; }
+  .board h4, .board h5 { color:#9fd3bd; }
+  .pill { font-size:.72rem; padding:1px 8px; border-radius:999px; background:#1f4a3b; color:#bff0da; text-transform:none; letter-spacing:0; margin-left:6px; }
+  .oledwrap { background:#000; border:6px solid #1a1f24; border-radius:6px; padding:6px; }
+  #oled { width:100%; display:block; image-rendering:pixelated; }
+  .outs { display:flex; justify-content:space-around; margin:14px 0 4px; }
+  .out { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.82rem; } .out small { color:#8fbfaa; }
+  .led { width:22px; height:22px; border-radius:50%; border:2px solid #334; background:#222; transition:all .1s; }
+  .led.red.on { background:#ff3b3b; box-shadow:0 0 14px 4px rgba(255,60,60,.7); }
+  .led.green.on { background:#39ff7a; box-shadow:0 0 14px 4px rgba(57,255,122,.6); }
+  .buz { width:30px; height:30px; border-radius:50%; background:#222; border:2px solid #334; display:flex; align-items:center; justify-content:center; color:#555; font-size:16px; }
+  .buz.on { background:#ffb020; color:#3b2600; box-shadow:0 0 16px 6px rgba(255,176,32,.6); }
+  .tasks, .bits { display:flex; flex-wrap:wrap; gap:5px; }
+  .tk { font-size:.75rem; padding:3px 7px; border-radius:6px; background:#173a2f; border:1px solid #2b5a4a; transition:background .5s, box-shadow .5s; }
+  .tk.hot { background:#3ddc97; color:#04261a; box-shadow:0 0 10px rgba(61,220,151,.8); transition:none; }
+  .bt { font-size:.72rem; font-family:Consolas, monospace; padding:2px 6px; border-radius:5px; background:#13241e; color:#5d7f72; border:1px solid #23443a; }
+  .bt.on { background:#f5d90a; color:#2b2400; border-color:#f5d90a; }
+  .phone { background:#f4f6fb; border-radius:22px; border:6px solid #1d2330; }
+  .phbar { font-weight:600; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .pill.off { background:#fde2e2; color:#9b1c1c; } .pill.onl { background:#d9f7e8; color:#0b6e4f; }
+  .card2 { background:#fff; border-radius:12px; padding:10px 12px; margin:8px 0; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .ct { font-weight:600; font-size:.85rem; color:var(--muted); }
+  .big { font-size:1.3rem; font-weight:600; margin:2px 0; }
+  .sws { display:flex; justify-content:space-between; }
+  .phone fieldset:disabled, .phone .dis { opacity:.45; }
+  .notes { max-height:190px; overflow-y:auto; }
+  .nt { background:#fff; border-left:4px solid var(--accent2); border-radius:8px; padding:6px 8px; margin:6px 0; font-size:.8rem; box-shadow:0 1px 2px rgba(0,0,0,.08); animation:pop .35s; }
+  .nt.ok { border-left-color:var(--accent); }
+  .nt small { color:var(--muted); display:block; }
+  @keyframes pop { from { transform:translateY(-6px); opacity:0; } to { transform:none; opacity:1; } }
+  .mon { border-radius:10px; overflow:hidden; border:1px solid #1e293b; }
+  .monbar { background:#1e293b; color:#cbd5e1; padding:6px 12px; font-size:.85rem; display:flex; justify-content:space-between; align-items:center; }
+  .sm { width:auto !important; display:inline-block !important; padding:2px 10px !important; color:#cbd5e1; border-color:#475569 !important; background:transparent; border-radius:6px; cursor:pointer; }
+  #log { margin:0; border-radius:0; height:260px; overflow-y:auto; font-size:.8rem; line-height:1.45; white-space:pre-wrap; }
+  #log .I { color:#86efac; } #log .W { color:#fde047; } #log .E { color:#fca5a5; } #log .U { color:#94a3b8; font-style:italic; }
+</style>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const FONT = [[0x00,0x00,0x00,0x00,0x00],[0x00,0x00,0x5F,0x00,0x00],[0x00,0x07,0x00,0x07,0x00],[0x14,0x7F,0x14,0x7F,0x14],[0x24,0x2A,0x7F,0x2A,0x12],[0x23,0x13,0x08,0x64,0x62],[0x36,0x49,0x55,0x22,0x50],[0x00,0x05,0x03,0x00,0x00],[0x00,0x1C,0x22,0x41,0x00],[0x00,0x41,0x22,0x1C,0x00],[0x14,0x08,0x3E,0x08,0x14],[0x08,0x08,0x3E,0x08,0x08],[0x00,0x50,0x30,0x00,0x00],[0x08,0x08,0x08,0x08,0x08],[0x00,0x60,0x60,0x00,0x00],[0x20,0x10,0x08,0x04,0x02],[0x3E,0x51,0x49,0x45,0x3E],[0x00,0x42,0x7F,0x40,0x00],[0x42,0x61,0x51,0x49,0x46],[0x21,0x41,0x45,0x4B,0x31],[0x18,0x14,0x12,0x7F,0x10],[0x27,0x45,0x45,0x45,0x39],[0x3C,0x4A,0x49,0x49,0x30],[0x01,0x71,0x09,0x05,0x03],[0x36,0x49,0x49,0x49,0x36],[0x06,0x49,0x49,0x29,0x1E],[0x00,0x36,0x36,0x00,0x00],[0x00,0x56,0x36,0x00,0x00],[0x08,0x14,0x22,0x41,0x00],[0x14,0x14,0x14,0x14,0x14],[0x00,0x41,0x22,0x14,0x08],[0x02,0x01,0x51,0x09,0x06],[0x32,0x49,0x79,0x41,0x3E],[0x7E,0x11,0x11,0x11,0x7E],[0x7F,0x49,0x49,0x49,0x36],[0x3E,0x41,0x41,0x41,0x22],[0x7F,0x41,0x41,0x22,0x1C],[0x7F,0x49,0x49,0x49,0x41],[0x7F,0x09,0x09,0x09,0x01],[0x3E,0x41,0x49,0x49,0x7A],[0x7F,0x08,0x08,0x08,0x7F],[0x00,0x41,0x7F,0x41,0x00],[0x20,0x40,0x41,0x3F,0x01],[0x7F,0x08,0x14,0x22,0x41],[0x7F,0x40,0x40,0x40,0x40],[0x7F,0x02,0x0C,0x02,0x7F],[0x7F,0x04,0x08,0x10,0x7F],[0x3E,0x41,0x41,0x41,0x3E],[0x7F,0x09,0x09,0x09,0x06],[0x3E,0x41,0x51,0x21,0x5E],[0x7F,0x09,0x19,0x29,0x46],[0x46,0x49,0x49,0x49,0x31],[0x01,0x01,0x7F,0x01,0x01],[0x3F,0x40,0x40,0x40,0x3F],[0x1F,0x20,0x40,0x20,0x1F],[0x3F,0x40,0x38,0x40,0x3F],[0x63,0x14,0x08,0x14,0x63],[0x07,0x08,0x70,0x08,0x07],[0x61,0x51,0x49,0x45,0x43],[0x00,0x7F,0x41,0x41,0x00],[0x02,0x04,0x08,0x10,0x20],[0x00,0x41,0x41,0x7F,0x00],[0x04,0x02,0x01,0x02,0x04],[0x40,0x40,0x40,0x40,0x40],[0x00,0x01,0x02,0x04,0x00],[0x20,0x54,0x54,0x54,0x78],[0x7F,0x48,0x44,0x44,0x38],[0x38,0x44,0x44,0x44,0x20],[0x38,0x44,0x44,0x48,0x7F],[0x38,0x54,0x54,0x54,0x18],[0x08,0x7E,0x09,0x01,0x02],[0x0C,0x52,0x52,0x52,0x3E],[0x7F,0x08,0x04,0x04,0x78],[0x00,0x44,0x7D,0x40,0x00],[0x20,0x40,0x44,0x3D,0x00],[0x7F,0x10,0x28,0x44,0x00],[0x00,0x41,0x7F,0x40,0x00],[0x7C,0x04,0x18,0x04,0x78],[0x7C,0x08,0x04,0x04,0x78],[0x38,0x44,0x44,0x44,0x38],[0x7C,0x14,0x14,0x14,0x08],[0x08,0x14,0x14,0x18,0x7C],[0x7C,0x08,0x04,0x04,0x08],[0x48,0x54,0x54,0x54,0x20],[0x04,0x3F,0x44,0x40,0x20],[0x3C,0x40,0x40,0x20,0x7C],[0x1C,0x20,0x40,0x20,0x1C],[0x3C,0x40,0x30,0x40,0x3C],[0x44,0x28,0x10,0x28,0x44],[0x0C,0x50,0x50,0x50,0x3C],[0x44,0x64,0x54,0x4C,0x44],[0x00,0x08,0x36,0x41,0x00],[0x00,0x00,0x7F,0x00,0x00],[0x00,0x41,0x36,0x08,0x00],[0x10,0x08,0x08,0x10,0x08]];
+
+  /* ---------------- OLED (same 5x7 font & layout as main.c) ---------------- */
+  const cv = $('oled'), cx = cv.getContext('2d'), SC = 3, fb = new Uint8Array(512);
+  const oClear = () => fb.fill(0);
+  function oText(row, s) {
+    let x = 0;
+    for (const ch of s) {
+      if (x > 122) break;
+      let c = ch.charCodeAt(0); if (c < 32 || c > 126) c = 63;
+      const g = FONT[c - 32]; for (let i = 0; i < 5; i++) fb[row * 128 + x + i] = g[i];
+      x += 6;
+    }
+  }
+  const oInv = row => { for (let i = 0; i < 128; i++) fb[row * 128 + i] ^= 0xFF; };
+  function oFlush() {
+    cx.fillStyle = '#000'; cx.fillRect(0, 0, 384, 96); cx.fillStyle = '#dff4ff';
+    for (let p = 0; p < 4; p++) for (let x = 0; x < 128; x++) {
+      const b = fb[p * 128 + x]; if (!b) continue;
+      for (let bit = 0; bit < 8; bit++) if (b & (1 << bit)) cx.fillRect(x * SC, (p * 8 + bit) * SC, SC - 0.6, SC - 0.6);
+    }
+  }
+  const f = (v, w, d) => v.toFixed(d).padStart(w);
+
+  /* ---------------- tasks & bits ---------------- */
+  const TASKS = [['T1', 'T1 Sensor'], ['T2', 'T2 Cloud'], ['T3', 'T3 Alert'], ['T4', 'T4 Control'], ['T5', 'T5 OTA'], ['T6', 'T6 Conn'], ['T7', 'T7 Display']];
+  $('tasks').innerHTML = TASKS.map(([k, n]) => `<span class="tk" id="tk${k}">${n}</span>`).join('');
+  const BITS = ['WIFI_UP', 'CLOUD_UP', 'PROVISIONING', 'OTA_ACTIVE', 'ALARM'];
+  $('bits').innerHTML = BITS.map(b => `<span class="bt" id="bt${b}">${b}</span>`).join('');
+  function pulse(k) { const e = $('tk' + k); e.classList.add('hot'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('hot'), 350); }
+
+  /* ---------------- sim clock & scheduler ---------------- */
+  let now = 0, timers = [], speed = 10;
+  const at = (d, fn, tag) => timers.push({ t: now + d, fn, tag });
+  const cancel = tag => { timers = timers.filter(x => x.tag !== tag); };
+
+  /* ---------------- serial log ---------------- */
+  const logEl = $('log'); let lines = 0;
+  function log(lvl, msg) {
+    const span = document.createElement('span'); span.className = lvl;
+    span.textContent = lvl === 'U' ? `» ${msg}\n` : `${lvl} (${Math.round(now - S.bootAt)}) ENVLOG: ${msg}\n`;
+    logEl.appendChild(span); if (++lines > 400) { logEl.removeChild(logEl.firstChild); lines--; }
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  /* ---------------- sound ---------------- */
+  let ac = null, osc = null;
+  function tone(on) {
+    if (!$('snd').checked) on = false;
+    if (on && !osc) { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); osc = ac.createOscillator(); const g = ac.createGain(); g.gain.value = 0.04; osc.frequency.value = 2700; osc.connect(g).connect(ac.destination); osc.start(); }
+    if (!on && osc) { osc.stop(); osc = null; }
+  }
+
+  /* ---------------- state (mirrors app_state_t + event bits) ---------------- */
+  let S, P, app;
+  function freshPersistent() { return { provisioned: true, tl: 35, hl: 85, ver: '1.0.0', note: 'v1.0 base', cal: 0 }; }
+  function freshState() {
+    return { bootAt: now, booting: true, wifi: false, cloud: false, prov: false, ota: false, otaPct: 0, connecting: false,
+      light: false, fan: false, alarmEn: true, muted: false, alarmActive: false, beepPhase: false,
+      last: null, have: false, fails: 0, status: 'Starting', rssi: -58, seq: 0,
+      tHigh: false, hHigh: false, fault: false, lastNotify: 0, lastGood: { t: 0, h: 0 }, pendingAlert: null,
+      pendingReport: false, lastReport: -1e9, backoff: 5000, downSince: 0 };
+  }
+
+  /* ---------------- boot ---------------- */
+  function boot() {
+    timers = []; S = freshState();
+    log('I', `==== EGB4143 Smart Environmental Data Logger (${P.note}) ====`);
+    log('I', 'OLED ready at 0x3C');
+    S.beepPhase = true; at(80, () => { S.beepPhase = false; }, 'chirp');
+    log('I', `[T5 OTA] Running firmware ${P.ver} (${P.note})`); pulse('T5');
+    at(1200, () => {
+      S.booting = false;
+      log('I', 'RainMaker initialised');
+      at(3000, sample, 'sample'); at(1000, cloudCheck, 'cloud'); at(300, beepTick, 'beep'); at(500, radio, 'radio');
+      if (!P.provisioned) enterProv();
+      log('I', 'app_main done - all work continues in FreeRTOS tasks');
+    }, 'boot');
+  }
+
+  /* ---------------- T1 sensor (3 s software timer -> semaphore) ---------------- */
+  function sample() {
+    at(3000, sample, 'sample');
+    if (S.ota) return;
+    pulse('T1'); S.seq++;
+    let m;
+    if (!$('inDht').checked) {
+      S.fails++; m = { ok: false };
+      log('W', `[T1 SENSOR] #${S.seq} DHT11 read failed (ESP_ERR_TIMEOUT), streak=${S.fails}`);
+    } else {
+      const t = Math.round((+$('inT').value + P.cal) * 10) / 10, h = +$('inH').value;
+      m = { ok: true, t, h }; S.last = m; S.have = true; S.fails = 0;
+      log('I', `[T1 SENSOR] #${S.seq} T=${t.toFixed(1)}C H=${h.toFixed(0)}%`);
+    }
+    S.pendingReport = true;        // -> q_cloud
+    alertEval(m);                  // -> q_alert
+    pulse('T7');                   // notify display
+  }
+
+  /* ---------------- T2 cloud (rate-limited batched reports) ---------------- */
+  function cloudCheck() {
+    at(1000, cloudCheck, 'cloud');
+    if (!S.pendingReport || !S.cloud || S.ota || now - S.lastReport < 10000) return;
+    pulse('T2');
+    const t = S.last ? S.last.t : 0, h = S.last ? S.last.h : 0;
+    log('I', `[T2 CLOUD] Reported T=${t.toFixed(1)} H=${h.toFixed(0)} status='${S.status}'`);
+    app.t = S.have ? t : null; app.h = S.have ? h : null; app.s = S.status; app.at = now;
+    S.lastReport = now; S.pendingReport = false;
+  }
+
+  /* ---------------- T3 alerts (thresholds + hysteresis) ---------------- */
+  function sendAlert(msg) {
+    log('W', `[T3 ALERT] ${msg}`);
+    if (S.cloud) { phoneNote(msg); S.pendingAlert = null; return; }
+    S.pendingAlert = msg; log('W', '[T3 ALERT] Cloud offline - notification queued');
+  }
+  function alertEval(m) {
+    pulse('T3');
+    if (m.ok) S.lastGood = m; else { m = { ok: false, t: S.lastGood.t, h: S.lastGood.h }; }
+    const was = S.tHigh || S.hHigh;
+    if (m.ok) {
+      if (S.fault) { S.fault = false; sendAlert('DHT11 sensor recovered'); }
+      if (!S.tHigh && m.t >= P.tl) { S.tHigh = true; sendAlert(`Warning! High Temperature Detected: ${m.t.toFixed(1)}°C`); S.lastNotify = now; }
+      else if (S.tHigh && m.t < P.tl - 1) { S.tHigh = false; sendAlert(`Temperature back to normal: ${m.t.toFixed(1)}°C`); }
+      if (!S.hHigh && m.h >= P.hl) { S.hHigh = true; sendAlert(`Warning! High Humidity Detected: ${m.h.toFixed(0)}%`); S.lastNotify = now; }
+      else if (S.hHigh && m.h < P.hl - 3) { S.hHigh = false; sendAlert(`Humidity back to normal: ${m.h.toFixed(0)}%`); }
+    } else if (!S.fault && S.fails >= 5) { S.fault = true; sendAlert('Sensor fault: DHT11 not responding - check wiring'); }
+    const alarm = S.tHigh || S.hHigh;
+    if (alarm && now - S.lastNotify > 300000) { sendAlert(`Still in alarm: ${m.t.toFixed(1)}°C, ${m.h.toFixed(0)}%`); S.lastNotify = now; }
+    S.status = S.tHigh ? `HIGH TEMP ${m.t.toFixed(1)}C` : S.hHigh ? `HIGH HUMIDITY ${m.h.toFixed(0)}%` : S.fault ? 'SENSOR FAULT' : 'Normal';
+    S.alarmActive = alarm; if (!alarm) S.muted = false;
+    if (alarm !== was) pulse('T7');
+  }
+  function beepTick() { at(300, beepTick, 'beep'); const want = S.alarmActive && S.alarmEn && !S.muted; S.beepPhase = want ? !S.beepPhase : false; }
+
+  /* ---------------- T4 control (app / voice / buttons) ---------------- */
+  function ctrl(type, val, src) {
+    const srcName = src === 'cloud' ? 'CLOUD(app/voice)' : 'BUTTON';
+    if (src === 'cloud') {
+      const dev = { light: 'Light.Power', fan: 'Fan.Power', alarm: 'Alarm.Power', tl: 'Room.Temp Limit', hl: 'Room.Humidity Limit' }[type];
+      log('I', `[CB] ${dev} write from cloud (app/Alexa/Google)`);
+    }
+    pulse('T4');
+    switch (type) {
+      case 'light': S.light = val; log('I', `[T4 CTRL] Light ${val ? 'ON' : 'OFF'} (${srcName})`); break;
+      case 'fan': S.fan = val; log('I', `[T4 CTRL] Fan ${val ? 'ON' : 'OFF'} (${srcName})`); break;
+      case 'alarm': S.alarmEn = val; log('I', `[T4 CTRL] Alarm ${val ? 'ENABLED' : 'DISABLED'} (${srcName})`); break;
+      case 'mute': S.muted = true; log('I', `[T4 CTRL] Alarm buzzer muted (${srcName})`); break;
+      case 'tl': P.tl = val; log('I', `[T4 CTRL] Temp limit = ${val.toFixed(1)}C`); break;
+      case 'hl': P.hl = val; log('I', `[T4 CTRL] Humidity limit = ${val.toFixed(0)}%`); break;
+    }
+    pulse('T7');
+  }
+
+  /* ---------------- T6 connectivity ---------------- */
+  function radio() {   // models app_network's auto-reconnect loop
+    at(500, radio, 'radio');
+    if (!S.wifi && !S.downSince && P.provisioned && !S.prov && !$('inRouter').checked && !S.booting) wifiLost(201);
+    if (!S.wifi && !S.connecting && P.provisioned && !S.prov && $('inRouter').checked && !S.booting) {
+      S.connecting = true; at(1800 + Math.random() * 800, gotIp, 'conn');
+    }
+  }
+  function gotIp() {
+    S.connecting = false;
+    if (!$('inRouter').checked) return;
+    S.wifi = true; S.rssi = -52 - Math.round(Math.random() * 12); pulse('T6');
+    if (S.downSince) log('I', `[T6 NET] Wi-Fi recovered after ${Math.round((now - S.downSince) / 1000)} s`);
+    else log('I', '[T6 NET] Wi-Fi connected, got IP');
+    S.downSince = 0; S.backoff = 5000; cancel('wd');
+    at(1500, mqttUp, 'mqtt');
+  }
+  function mqttUp() {
+    if (!S.wifi) return;
+    S.cloud = true; pulse('T6');
+    log('I', '[T6 NET] RainMaker MQTT handshake complete - cloud ONLINE');
+    pulse('T2'); log('I', '[T2 CLOUD] Re-sync after reconnect'); S.pendingReport = true; S.lastReport = -1e9;
+    if (S.pendingAlert) at(600, () => { if (S.pendingAlert && S.cloud) { const m = S.pendingAlert; pulse('T3'); sendAlert(m); } }, 'flush');
+  }
+  function wifiLost(reason) {
+    const hadCloud = S.cloud;
+    S.wifi = false; S.cloud = false; S.connecting = false; cancel('conn'); cancel('mqtt');
+    if (!S.downSince) S.downSince = now;
+    pulse('T6'); log('W', `[T6 NET] Wi-Fi lost (reason ${reason}) - auto reconnect running`);
+    if (hadCloud) log('W', '[T6 NET] RainMaker MQTT disconnected - client will retry');
+    if (S.ota) otaFail();
+    cancel('wd'); at(S.backoff, watchdog, 'wd');
+  }
+  function watchdog() {
+    if (S.wifi || S.prov) return;
+    pulse('T6');
+    log('W', `[T6 NET] Still offline (${Math.round((now - S.downSince) / 1000)} s) - retry, next in ${Math.round(S.backoff * 2 / 1000)} s`);
+    S.backoff = Math.min(S.backoff * 2, 60000);
+    at(S.backoff, watchdog, 'wd');
+  }
+  function enterProv() {
+    S.prov = true; S.status = 'Setup via app';
+    log('I', 'Provisioning QR payload: {"ver":"v1","name":"PROV_a1b2c3","pop":"5e3f9a1c","transport":"ble"}');
+    pulse('T6'); log('W', '[T6 NET] Provisioning mode: open the ESP RainMaker app and scan the QR code');
+  }
+
+  /* ---------------- T5 OTA ---------------- */
+  function startOta() {
+    log('U', 'Dashboard: Start OTA job "envlogger-1.1.0" (Force Push)');
+    pulse('T5'); log('W', '[T5 OTA] Update starting - pausing sampling & cloud reports');
+    S.ota = true; S.otaPct = 0; S.status = 'OTA updating...';
+    const step = () => {
+      S.otaPct += 10; pulse('T5'); if (S.otaPct % 30 === 0) log('I', '[T5 OTA] Downloading...');
+      if (S.otaPct < 100) { at(800, step, 'ota'); return; }
+      log('W', '[T5 OTA] Success - device will reboot into the new firmware'); S.status = 'OTA OK - rebooting';
+      at(1500, () => { P.ver = '1.1.0'; P.note = 'v1.1 cal'; P.cal = -0.5; log('U', 'esp_restart() - booting new image from ota_1'); boot(); }, 'ota');
+    };
+    at(800, step, 'ota');
+  }
+  function otaFail() {
+    cancel('ota'); S.ota = false; S.otaPct = 0; pulse('T5');
+    log('E', '[T5 OTA] Update FAILED - resuming normal operation'); S.status = 'OTA failed';
+  }
+
+  /* ---------------- phone ---------------- */
+  function phoneNote(msg) {
+    const box = $('notes'); if (box.querySelector('small') && !box.querySelector('.nt')) box.innerHTML = '';
+    const d = document.createElement('div'); d.className = 'nt' + (/normal|recovered/i.test(msg) ? ' ok' : '');
+    d.innerHTML = `<small>EGB4143 Env Logger · now</small>`; d.appendChild(document.createTextNode(msg));
+    box.prepend(d);
+  }
+
+  /* ---------------- render (T7 display_task logic) ---------------- */
+  function render() {
+    const blink = Math.floor(now / 1000) % 2 === 1;
+    oClear();
+    if (S.booting) { oText(0, 'EGB4143 Env Logger'); oText(1, P.note); oText(2, 'Mario 22007680'); oText(3, 'Booting...'); }
+    else {
+      oText(0, S.have ? `T ${f(S.last.t, 4, 1)}C  H ${f(S.last.h, 3, 0)}%` : 'T --.-C  H --%');
+      oText(1, `Lim T${f(P.tl, 2, 0)}C H${f(P.hl, 2, 0)}% ${S.alarmEn ? 'A' : '-'}`);
+      oText(2, S.prov ? 'SETUP: RainMaker app' : !S.wifi ? `WiFi ${blink ? '*' : ' '} reconnect` : !S.cloud ? 'WiFi OK Cloud...' : `Online ${S.rssi}dBm L${S.light ? 1 : 0} F${S.fan ? 1 : 0}`);
+      oText(3, S.ota ? 'OTA in progress...' : S.alarmActive ? `!${S.status}${S.muted ? ' M' : ''}` : S.status);
+      if (S.alarmActive && blink && !S.ota) oInv(3);
+    }
+    oFlush();
+    $('ledL').classList.toggle('on', S.light); $('ledF').classList.toggle('on', S.fan);
+    $('buz').classList.toggle('on', S.beepPhase); tone(S.beepPhase);
+    const bits = { WIFI_UP: S.wifi, CLOUD_UP: S.cloud, PROVISIONING: S.prov, OTA_ACTIVE: S.ota, ALARM: S.alarmActive };
+    for (const b of BITS) $('bt' + b).classList.toggle('on', bits[b]);
+    $('verTag').textContent = 'fw ' + P.ver;
+    $('otaBar').style.width = (S.ota ? S.otaPct : 0) + '%';
+    $('bOta').disabled = !S.cloud || S.ota || P.ver !== '1.0.0';
+    $('bOta').textContent = P.ver !== '1.0.0' ? 'OTA done (running v1.1.0)' : 'Start OTA → v1.1.0';
+    // phone
+    const on = S.cloud;
+    $('onl').textContent = on ? 'Online' : 'Offline'; $('onl').className = 'pill ' + (on ? 'onl' : 'off');
+    $('provCard').hidden = !S.prov;
+    for (const id of ['aTL', 'aHL', 'aL', 'aF', 'aA', 'bVoice']) $(id).disabled = !on;
+    $('bVoice').classList.toggle('dis', !on);
+    if (on) {
+      $('aL').checked = S.light; $('aF').checked = S.fan; $('aA').checked = S.alarmEn;
+      if (document.activeElement !== $('aTL')) $('aTL').value = P.tl;
+      if (document.activeElement !== $('aHL')) $('aHL').value = P.hl;
+    }
+    $('aT').textContent = app.t == null ? '--.-' : app.t.toFixed(1);
+    $('aH').textContent = app.h == null ? '--' : app.h.toFixed(0);
+    $('aS').textContent = app.s || '—';
+    $('aAge').textContent = app.at == null ? 'no data yet' : `updated ${Math.round((now - app.at) / 1000)} s ago${on ? '' : ' · device offline'}`;
+    $('oTL').textContent = (+$('aTL').value).toFixed(1); $('oHL').textContent = $('aHL').value;
+  }
+
+  /* ---------------- main loop ---------------- */
+  setInterval(() => {
+    const end = now + 100 * speed;
+    for (;;) {
+      timers.sort((a, b) => a.t - b.t);
+      if (!timers.length || timers[0].t > end) break;
+      const x = timers.shift(); now = x.t; x.fn();
+    }
+    now = end; render();
+  }, 100);
+
+  /* ---------------- input wiring ---------------- */
+  $('inT').oninput = () => { $('oT').textContent = (+$('inT').value).toFixed(1); };
+  $('inH').oninput = () => { $('oH').textContent = $('inH').value; };
+  $('inDht').onchange = e => log('U', `DHT11 SIG wire ${e.target.checked ? 'reconnected' : 'unplugged'}`);
+  $('inRouter').onchange = e => {
+    log('U', `Router turned ${e.target.checked ? 'ON' : 'OFF'}`);
+    if (!e.target.checked) { if (S.wifi) wifiLost(200); else { cancel('conn'); S.connecting = false; } }
+  };
+  $('bPower').onclick = () => { log('U', 'USB unplugged ... power restored'); S.booting = true; S.wifi = S.cloud = false; timers = []; at(1000, boot, 'boot'); };
+  $('bD6').onclick = () => {
+    log('U', 'D6 button: single click'); pulse('T6');
+    if (S.prov) log('W', '[T6 NET] Button: still provisioning - finish setup in the app (hold 3 s to restart provisioning)');
+    else if (S.wifi) { log('W', '[T6 NET] Button: manual re-handshake -> disconnect & reconnect Wi-Fi + MQTT'); wifiLost(8); }
+    else { log('W', '[T6 NET] Button: immediate reconnect attempt'); S.backoff = 5000; }
+  };
+  $('bD6h').onclick = () => {
+    log('U', 'D6 button: held 3 s'); log('W', 'Wi-Fi credentials erased - will re-provision after reboot');
+    P.provisioned = false; S.booting = true; timers = []; at(1500, boot, 'boot');
+  };
+  $('bBoot').onclick = () => { log('U', 'BOOT button: single click'); ctrl('mute', true, 'btn'); };
+  $('bBoot2').onclick = () => { log('U', 'BOOT button: double click'); ctrl('light', !S.light, 'btn'); };
+  $('bOta').onclick = startOta;
+  $('bProv').onclick = () => {
+    log('U', 'App: scanned QR, sent Wi-Fi credentials over BLE');
+    if (!$('inRouter').checked) { pulse('T6'); log('W', '[T6 NET] Provisioning failed/timeout - press the Wi-Fi button to retry or hold 3 s to reset'); return; }
+    log('I', 'RainMaker claiming successful'); P.provisioned = true; S.prov = false; S.status = 'Starting';
+    at(4500, () => log('I', 'Node linked to your RainMaker account'), 'map');
+  };
+  const viaCloud = (fn) => { if (S.cloud) at(300, fn, 'c'); };
+  $('aL').onchange = e => { const v = e.target.checked; log('U', `App: Light ${v ? 'ON' : 'OFF'}`); viaCloud(() => ctrl('light', v, 'cloud')); };
+  $('aF').onchange = e => { const v = e.target.checked; log('U', `App: Fan ${v ? 'ON' : 'OFF'}`); viaCloud(() => ctrl('fan', v, 'cloud')); };
+  $('aA').onchange = e => { const v = e.target.checked; log('U', `App: Alarm ${v ? 'ON' : 'OFF'}`); viaCloud(() => ctrl('alarm', v, 'cloud')); };
+  $('aTL').onchange = e => { const v = +e.target.value; log('U', `App: Temp Limit slider -> ${v.toFixed(1)}`); viaCloud(() => ctrl('tl', v, 'cloud')); };
+  $('aHL').onchange = e => { const v = +e.target.value; log('U', `App: Humidity Limit slider -> ${v}`); viaCloud(() => ctrl('hl', v, 'cloud')); };
+  $('bVoice').onclick = () => { log('U', 'Google Assistant -> RainMaker cloud -> node'); viaCloud(() => ctrl('fan', true, 'cloud')); };
+  $('spd').onchange = e => { speed = +e.target.value; };
+  $('snd').onchange = e => { if (e.target.checked) { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } else tone(false); };
+  $('bClr').onclick = () => { logEl.textContent = ''; lines = 0; };
+  function reset() {
+    now = 0; P = freshPersistent(); app = { t: null, h: null, s: null, at: null };
+    $('aTL').value = 35; $('aHL').value = 85; $('notes').innerHTML = '<small>None yet</small>';
+    logEl.textContent = ''; lines = 0; S = freshState(); boot();
+  }
+  $('bReset').onclick = reset;
+  reset();
+})();
+</script>
+
+
+<section id="results">
+  <h2>12. Project outcomes</h2>
+  <h3>12.1 Test results</h3>
+  <table>
+    <tr><th>Test</th><th>Expected</th><th>Observed</th></tr>
+    <tr><td>Sampling period</td><td>3 s ± 1 tick</td><td>[fill in]</td></tr>
+    <tr><td>Threshold → phone notification latency</td><td>&lt; 5 s</td><td>[fill in]</td></tr>
+    <tr><td>App / voice command → LED latency</td><td>&lt; 2 s</td><td>[fill in]</td></tr>
+    <tr><td>Recovery after router off/on</td><td>Automatic</td><td>[fill in, e.g. back online 18 s after router up]</td></tr>
+    <tr><td>Recovery after power cut</td><td>Automatic</td><td>[fill in]</td></tr>
+    <tr><td>OTA 1.0.0 → 1.1.0</td><td>Success, new version reported</td><td>[fill in, duration]</td></tr>
+    <tr><td>Free heap (Insights)</td><td>Stable, no leak</td><td>[fill in]</td></tr>
+  </table>
+  <h3>12.2 Challenges and solutions</h3>
+  <ul>
+    <li><b>DHT11 timing with Wi-Fi/BLE running:</b> the 40-bit read is kept in a short critical section. Checksum and plausibility checks reject bad frames, and failures are counted instead of retried in a busy loop.</li>
+    <li><b>Blocking network start after power loss:</b> asynchronous <code>app_network_start()</code> plus a separate connectivity task, so the application never waits for the hotspot.</li>
+    <li><b>Notification spam near the limit:</b> hysteresis, plus a reminder interval instead of an alert on every sample.</li>
+    <li><b>Cloud rate limits:</b> parameter updates are batched into one report at most every 10 s.</li>
+    <li>[add your own, e.g. GPIO10 button not responding → moved to D6 GPIO21]</li>
+  </ul>
+  <h3>12.3 Conclusion</h3>
+  <p>[2–4 sentences: what works, what you learned about RTOS design, possible improvements such as a custom app via the RainMaker REST API, deep sleep, or more sensors.]</p>
+</section>
+
+<section id="video">
+  <h2>13. Video demonstration</h2>
+  <div class="video"><iframe src="https://www.youtube.com/embed/VIDEO_ID" title="Project demo video" allowfullscreen></iframe></div>
+  <p>Contents: hardware walkthrough → provisioning → live data → limit crossing + notification → voice commands → router-off / power-cut recovery → reset button → OTA → Insights dashboard.</p>
+</section>
+</main>
+<footer>Mario Anak Jablis (22007680) · EGB 4143 Real-Time Embedded Systems · Universiti Teknologi PETRONAS · 2026</footer>
+</body>
+</html>
