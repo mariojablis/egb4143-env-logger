@@ -9,33 +9,33 @@
   :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#ffffff; --side:#f1f5f9; --accent:#2563eb; --accent2:#1e3a8a; --card:#fff; --soft:#dbeafe; }
   * { box-sizing:border-box; min-width:0; }
   html { scroll-behavior:smooth; scroll-padding-top:20px; }
-  body { margin:0; font:16px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); }
-  .side { position:fixed; inset:0 auto 0 0; width:232px; background:var(--side); border-right:1px solid var(--line); padding:22px 14px; overflow-y:auto; z-index:10; }
+  body { margin:0; font:18px/1.7 "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); }
+  .side { position:fixed; inset:0 auto 0 0; width:250px; background:var(--side); border-right:1px solid var(--line); padding:22px 14px; overflow-y:auto; z-index:10; }
   .side .brand { font-weight:700; color:var(--accent2); font-size:1.05rem; margin:0 10px 2px; }
   .side .sub { color:var(--muted); font-size:.78rem; margin:0 10px 16px; }
-  .side a { display:block; padding:7px 12px; margin:2px 0; border-radius:8px; color:#334155; text-decoration:none; font-size:.92rem; }
+  .side a { display:block; padding:8px 12px; margin:2px 0; border-radius:8px; color:#334155; text-decoration:none; font-size:1rem; }
   .side a:hover { background:#e2e8f0; }
   .side a.on { background:var(--accent); color:#fff; font-weight:600; }
   .side .links { border-top:1px solid var(--line); margin-top:14px; padding-top:12px; }
   .side .links a { color:var(--accent); font-size:.86rem; }
-  .page { margin-left:232px; }
-  main { max-width:1060px; margin:0 auto; padding:26px 36px 80px; }
+  .page { margin-left:250px; }
+  main { max-width:1180px; margin:0 auto; padding:26px 36px 80px; }
   .hero { background:var(--accent2); color:#fff; border-radius:16px; padding:30px 32px 26px; }
-  .hero h1 { margin:0 0 6px; font-size:2.1rem; line-height:1.15; letter-spacing:-.01em; }
-  .hero p { margin:3px 0; color:#c7d6f5; font-size:.95rem; }
+  .hero h1 { margin:0 0 8px; font-size:2.6rem; line-height:1.15; letter-spacing:-.01em; }
+  .hero p { margin:4px 0; color:#c7d6f5; font-size:1.05rem; }
   .hero a { color:#fff; }
   .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:18px; }
   .stat { background:rgba(255,255,255,.12); border-radius:10px; padding:10px 14px; }
-  .stat b { display:block; font-size:1.5rem; line-height:1.2; }
-  .stat span { font-size:.78rem; color:#c7d6f5; }
+  .stat b { display:block; font-size:1.9rem; line-height:1.2; }
+  .stat span { font-size:.9rem; color:#c7d6f5; }
   section { padding-top:34px; }
-  h2 { font-size:1.4rem; margin:0 0 12px; padding-left:12px; border-left:5px solid var(--accent); line-height:1.3; }
-  h3 { font-size:1.08rem; margin-top:24px; color:var(--accent2); }
-  table { border-collapse:collapse; width:100%; margin:12px 0; background:var(--card); font-size:.92rem; }
+  h2 { font-size:1.75rem; margin:0 0 12px; padding-left:12px; border-left:5px solid var(--accent); line-height:1.3; }
+  h3 { font-size:1.3rem; margin-top:24px; color:var(--accent2); }
+  table { border-collapse:collapse; width:100%; margin:12px 0; background:var(--card); font-size:1rem; }
   th, td { border:1px solid var(--line); padding:8px 11px; text-align:left; vertical-align:top; }
   th { background:#eff6ff; color:var(--accent2); }
   tr:nth-child(even) td { background:#f8fafc; }
-  code, pre { font-family:Consolas, "Cascadia Code", monospace; font-size:.86rem; }
+  code, pre { font-family:Consolas, "Cascadia Code", monospace; font-size:.92rem; }
   code { background:#eff6ff; color:#1d4ed8; padding:1px 5px; border-radius:4px; }
   pre { background:#0f172a; color:#e2e8f0; padding:14px; border-radius:10px; overflow-x:auto; }
   pre code, .board code { background:none; color:inherit; padding:0; }
@@ -45,7 +45,7 @@
   .ph img { max-width:100%; border-radius:8px; }
   .video { position:relative; padding-top:56.25%; border-radius:12px; overflow:hidden; background:#000; }
   .video iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
-  .tag { display:inline-block; background:var(--soft); color:#1d4ed8; border-radius:999px; padding:2px 11px; font-size:.8rem; margin:3px 4px 3px 0; }
+  .tag { display:inline-block; background:var(--soft); color:#1d4ed8; border-radius:999px; padding:3px 12px; font-size:.9rem; margin:3px 4px 3px 0; }
   svg text { font-family:"Segoe UI", system-ui, sans-serif; }
   footer { text-align:center; color:var(--muted); font-size:.85rem; padding:30px; border-top:1px solid var(--line); }
   @media (max-width: 900px) {
@@ -145,7 +145,7 @@
 <section id="software">
   <h2>3. Firmware / software development</h2>
   <h3>3.1 Toolchain and code structure</h3>
-  <p>ESP-IDF (VS Code extension) on Windows, target <code>esp32c3</code>. All application code is in <code>main/main.c</code>, organised into drivers (DHT11 bit-bang, SSD1306 over the new <code>i2c_master</code> API, LEDC buzzer, optional ADC one-shot), the RainMaker data model, the seven tasks, and <code>app_main()</code>. Espressif managed components provide RainMaker, BLE provisioning (<code>rmaker_app_network</code>), Insights and the reset button helper.</p>
+  <p>ESP-IDF (VS Code extension) on Windows, target <code>esp32c3</code>. All application code is in <code>main/main.c</code>, organised into drivers (DHT11 bit-bang, SSD1306 over the new <code>i2c_master</code> API, LEDC buzzer), the RainMaker data model, the seven tasks, and <code>app_main()</code>. Espressif managed components provide RainMaker, BLE provisioning (<code>rmaker_app_network</code>), Insights and the reset button helper.</p>
   <pre>main/main.c
  ├─ Drivers        dht11_read() · oled_*() · buzzer
  ├─ Data model     Room{Temperature, Humidity, Status, Temp Limit, Humidity Limit} · Light · Fan · Alarm
@@ -258,159 +258,305 @@
 
 <section id="sim">
   <h2>11. Interactive simulation</h2>
-  <p>This simulation runs the same decision logic as <code>main.c</code>: the 3 s sampling timer, the alert thresholds with hysteresis, the 10 s cloud report limit, the Wi-Fi backoff, the buttons and OTA. Change an input on the left and watch the OLED, LEDs, buzzer, task activity, phone and serial monitor respond. Use the speed selector to skip waiting.</p>
+  <p>This simulation runs the same decision logic as <code>main.c</code>. Move a slider, flip a switch or press a button, and watch the board, the RTOS tasks, the phone and the serial monitor react.</p>
+
+  <div class="simhead">
+    <div>
+      <div class="sh-t">Live digital twin</div>
+      <div class="sh-s">XIAO ESP32-C3 · DHT11 · OLED · RainMaker</div>
+    </div>
+    <div class="sh-p">
+      <span id="hpWifi" class="hp">Wi-Fi</span><span id="hpCloud" class="hp">Cloud</span>
+      <span id="hpAlarm" class="hp">Alarm</span><span id="verTag" class="hp on">fw 1.0.0</span>
+    </div>
+  </div>
 
   <div class="sim">
-    <!-- ============ INPUTS ============ -->
-    <div class="simcol">
+    <!-- ============ CONTROLS ============ -->
+    <div class="simcol ctl">
       <h4>Environment (DHT11)</h4>
-      <label class="rng">Temperature <b><output id="oT">28.0</output> °C</b>
+      <label class="rng">🌡 Temperature <b><output id="oT">28.0</output> °C</b>
         <input type="range" id="inT" min="15" max="50" step="0.5" value="28"></label>
-      <label class="rng">Humidity <b><output id="oH">65</output> %</b>
+      <label class="rng">💧 Humidity <b><output id="oH">65</output> %</b>
         <input type="range" id="inH" min="20" max="95" step="1" value="65"></label>
-      <label class="tg"><input type="checkbox" id="inDht" checked> DHT11 SIG wire connected</label>
+      <label class="tg"><input type="checkbox" id="inDht" checked> DHT11 wire connected</label>
 
       <h4>Network &amp; power</h4>
       <label class="tg"><input type="checkbox" id="inRouter" checked> Router / hotspot ON</label>
-      <button id="bPower">Power cut (unplug + replug USB)</button>
+      <button id="bPower">⚡ Power cut (unplug + replug)</button>
 
       <h4>Buttons on the board</h4>
       <div class="btn2">
         <button id="bD6">D6 click</button><button id="bD6h">D6 hold 3 s</button>
-        <button id="bBoot">BOOT click</button><button id="bBoot2">BOOT double</button>
+        <button id="bBoot">BOOT click</button><button id="bBoot2">BOOT ×2</button>
       </div>
-      <p class="hint">D6: re-handshake / Wi-Fi reset · BOOT: mute alarm / toggle Light</p>
+      <p class="hint">D6: reconnect / Wi-Fi reset · BOOT: mute / toggle Light</p>
 
       <h4>RainMaker dashboard</h4>
-      <button id="bOta">Start OTA → v1.1.0</button>
+      <button id="bOta" class="pri">⬆ Start OTA → v1.1.0</button>
       <div class="bar"><div id="otaBar"></div></div>
 
       <h4>Simulation</h4>
       <div class="row">
-        <label>Speed <select id="spd"><option value="1">×1 (real time)</option><option value="3">×3</option><option value="10" selected>×10</option></select></label>
+        <label>Speed <select id="spd"><option value="1">×1</option><option value="3">×3</option><option value="10" selected>×10</option></select></label>
         <label class="tg"><input type="checkbox" id="snd"> Sound</label>
       </div>
-      <button id="bReset" class="ghost">Reset simulation</button>
+      <button id="bReset" class="ghost">↺ Reset simulation</button>
     </div>
 
-    <!-- ============ BOARD ============ -->
-    <div class="simcol board">
-      <h4>XIAO ESP32-C3 <span id="verTag" class="pill">fw 1.0.0</span></h4>
-      <div class="oledwrap"><canvas id="oled" width="384" height="96" aria-label="OLED 128x32 display"></canvas></div>
-      <div class="outs">
-        <div class="out"><span id="ledL" class="led red"></span>Light<small>D3</small></div>
-        <div class="out"><span id="ledF" class="led green"></span>Fan<small>D0</small></div>
-        <div class="out"><span id="buz" class="buz">♪</span>Buzzer<small>D7</small></div>
-      </div>
-      <h5>FreeRTOS tasks <small>(flash = task ran)</small></h5>
-      <div class="tasks" id="tasks"></div>
-      <h5>Event group <code>eg_sys</code></h5>
-      <div class="bits" id="bits"></div>
+    <div class="center">
+    <!-- ============ BOARD STAGE ============ -->
+    <div id="stage" class="stage">
+      <svg viewBox="0 0 640 400" role="img" aria-label="Animated drawing of the prototype board">
+        <defs>
+          <pattern id="holes" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.7" fill="#cbd5e1"/></pattern>
+          <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <linearGradient id="cloudG" x1="0" x2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+        </defs>
+        <rect width="640" height="400" rx="18" fill="#f8fafc"/>
+        <rect x="8" y="8" width="624" height="384" rx="14" fill="url(#holes)"/>
+
+        <path id="lnkWifi" class="lnk" d="M398 158 C 430 150, 455 142, 482 138"/>
+        <path id="lnkCloud" class="lnk" d="M540 120 V 74"/>
+        <g id="gRouter" class="dev">
+          <line x1="498" y1="122" x2="492" y2="104" class="dev-s"/><line x1="582" y1="122" x2="588" y2="104" class="dev-s"/>
+          <rect x="482" y="122" width="116" height="34" rx="9" class="dev-b"/>
+          <text x="540" y="145" text-anchor="middle" class="dev-t">📶 Router</text>
+        </g>
+        <g id="gCloud" class="dev">
+          <path d="M500 70 a18 18 0 0 1 8 -34 a26 26 0 0 1 48 4 a17 17 0 0 1 6 30 z" class="cloud-b"/>
+          <text x="532" y="58" text-anchor="middle" class="dev-t cl-t">RainMaker</text>
+        </g>
+
+        <path id="wSda" class="wire" stroke="#2563eb" d="M240 248 H222 V124 H330 V106"/>
+        <path id="wScl" class="wire" stroke="#f59e0b" d="M240 266 H212 V116 H310 V106"/>
+        <path id="wFan" class="wire" stroke="#16a34a" d="M240 176 H150 V144"/>
+        <path id="wDht" class="wire" stroke="#eab308" d="M240 212 H130"/>
+        <path id="wLight" class="wire" stroke="#dc2626" d="M240 230 H190 V334"/>
+        <path id="wD6" class="wire" stroke="#7c3aed" d="M240 284 H114 V318"/>
+        <path id="wBuz" class="wire" stroke="#0891b2" d="M410 284 H490"/>
+
+        <g>
+          <rect x="196" y="12" width="248" height="88" rx="9" fill="#1d4ed8"/>
+          <rect x="208" y="20" width="224" height="60" rx="3" fill="#000"/>
+          <foreignObject x="210" y="22" width="220" height="55"><canvas id="oled" width="384" height="96" style="width:100%;height:100%;display:block"></canvas></foreignObject>
+          <text x="320" y="92" text-anchor="middle" class="pcb-t">0.91" OLED · GND VCC SCK SDA</text>
+          <g fill="#fbbf24"><rect x="266" y="100" width="8" height="8"/><rect x="286" y="100" width="8" height="8"/><rect x="306" y="100" width="8" height="8"/><rect x="326" y="100" width="8" height="8"/></g>
+        </g>
+
+        <g>
+          <g id="dhtBub"><rect x="18" y="148" width="124" height="30" rx="15" fill="#0f172a"/><text id="dhtTxt" x="80" y="168" text-anchor="middle" class="bub-t">28.0°C · 65%</text></g>
+          <rect x="30" y="186" width="100" height="84" rx="8" fill="#e5e7eb" stroke="#94a3b8"/>
+          <rect x="46" y="194" width="68" height="52" rx="6" fill="#3b82f6"/>
+          <g fill="#1e40af"><rect x="54" y="201" width="10" height="8" rx="2"/><rect x="69" y="201" width="10" height="8" rx="2"/><rect x="84" y="201" width="10" height="8" rx="2"/><rect x="99" y="201" width="8" height="8" rx="2"/>
+            <rect x="54" y="215" width="10" height="8" rx="2"/><rect x="69" y="215" width="10" height="8" rx="2"/><rect x="84" y="215" width="10" height="8" rx="2"/><rect x="99" y="215" width="8" height="8" rx="2"/>
+            <rect x="54" y="229" width="10" height="8" rx="2"/><rect x="69" y="229" width="10" height="8" rx="2"/><rect x="84" y="229" width="10" height="8" rx="2"/><rect x="99" y="229" width="8" height="8" rx="2"/></g>
+          <text x="80" y="263" text-anchor="middle" class="lab">DHT11 · D2</text>
+        </g>
+
+        <g><circle id="ledF" class="led2 g" cx="150" cy="128" r="15"/><text x="150" y="102" text-anchor="middle" class="lab">Fan · D0</text></g>
+        <g><circle id="ledL" class="led2 r" cx="190" cy="350" r="15"/><text x="190" y="388" text-anchor="middle" class="lab">Light · D3</text></g>
+        <g id="svgD6" class="clk"><rect x="90" y="318" width="48" height="48" rx="8" fill="#334155"/><circle cx="114" cy="342" r="13" fill="#94a3b8"/>
+          <text x="114" y="388" text-anchor="middle" class="lab">D6 button</text></g>
+        <g id="gBuz"><circle class="ring" cx="520" cy="284" r="30"/><circle class="ring r2" cx="520" cy="284" r="30"/>
+          <circle cx="520" cy="284" r="30" fill="#111827"/><circle cx="520" cy="284" r="7" fill="#374151"/>
+          <text x="520" y="334" text-anchor="middle" class="lab">Buzzer · D7</text></g>
+
+        <g>
+          <rect x="303" y="138" width="44" height="18" rx="5" fill="#94a3b8"/>
+          <rect x="250" y="150" width="150" height="180" rx="12" fill="#0f172a"/>
+          <rect x="290" y="196" width="70" height="56" rx="5" fill="#cbd5e1" stroke="#94a3b8"/>
+          <text x="325" y="221" text-anchor="middle" class="chip-t">ESP32-C3</text>
+          <text x="325" y="238" text-anchor="middle" class="chip-s">RISC-V 160 MHz</text>
+          <text x="300" y="318" text-anchor="middle" class="xiao-t">XIAO</text>
+          <g id="svgBoot" class="clk"><rect x="346" y="302" width="40" height="18" rx="4" fill="#e2e8f0"/><text x="366" y="315" text-anchor="middle" class="boot-t">BOOT</text></g>
+          <circle cx="394" cy="158" r="3.5" fill="#94a3b8"/>
+          <g fill="#fbbf24">
+            <rect x="240" y="172" width="12" height="8"/><rect x="240" y="190" width="12" height="8"/><rect x="240" y="208" width="12" height="8"/><rect x="240" y="226" width="12" height="8"/><rect x="240" y="244" width="12" height="8"/><rect x="240" y="262" width="12" height="8"/><rect x="240" y="280" width="12" height="8"/>
+            <rect x="398" y="172" width="12" height="8"/><rect x="398" y="190" width="12" height="8"/><rect x="398" y="208" width="12" height="8"/><rect x="398" y="226" width="12" height="8"/><rect x="398" y="244" width="12" height="8"/><rect x="398" y="262" width="12" height="8"/><rect x="398" y="280" width="12" height="8"/>
+          </g>
+          <g class="pin-t"><text x="258" y="180">D0</text><text x="258" y="198">D1</text><text x="258" y="216">D2</text><text x="258" y="234">D3</text><text x="258" y="252">D4</text><text x="258" y="270">D5</text><text x="258" y="288">D6</text></g>
+          <g class="pin-t" text-anchor="end"><text x="392" y="180">5V</text><text x="392" y="198">GND</text><text x="392" y="216">3V3</text><text x="392" y="234">D10</text><text x="392" y="252">D9</text><text x="392" y="270">D8</text><text x="392" y="288">D7</text></g>
+        </g>
+      </svg>
+      <div id="stageMsg" class="stagemsg"></div>
+    </div>
+
+    <div class="simcol">
+      <div class="ch-h"><b>Live readings</b>
+        <span class="lg"><i style="background:#2563eb"></i>Temperature <i style="background:#06b6d4"></i>Humidity <i class="dash"></i>Temp limit</span></div>
+      <div class="chartbox"><canvas id="chart"></canvas></div>
+    </div>
     </div>
 
     <!-- ============ PHONE ============ -->
-    <div class="simcol phone">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="pstat"><span id="clock">14:00</span><span>▮▮▮ 5G</span></div>
+      <div id="banner" class="banner"><b>ESP RainMaker</b><span id="bannerTxt"></span></div>
       <div class="phbar">ESP RainMaker <span id="onl" class="pill off">Offline</span></div>
       <div id="provCard" class="card2" hidden>
-        <b>New device found</b><br><small>PROV_a1b2c3 · BLE</small>
-        <button id="bProv">Scan QR &amp; add device</button>
+        <b>New device found</b><br><small>PROV_a1b2c3 · Bluetooth</small>
+        <button id="bProv" class="pri">Scan QR &amp; add device</button>
       </div>
-      <div class="card2">
+      <div class="card2 room">
         <div class="ct">Room</div>
-        <div class="big"><span id="aT">--.-</span> °C · <span id="aH">--</span> %</div>
-        <div>Status: <b id="aS">—</b></div>
-        <small id="aAge">no data yet</small>
+        <div class="big"><span id="aT">--.-</span><small>°C</small> <span class="sep">·</span> <span id="aH">--</span><small>%</small></div>
+        <div class="st">Status: <b id="aS">—</b></div>
+        <small id="aAge" class="age">no data yet</small>
         <label class="rng">Temp Limit <b><output id="oTL">35</output> °C</b>
           <input type="range" id="aTL" min="20" max="60" step="0.5" value="35"></label>
         <label class="rng">Humidity Limit <b><output id="oHL">85</output> %</b>
           <input type="range" id="aHL" min="30" max="95" step="1" value="85"></label>
       </div>
       <div class="card2 sws">
-        <label class="tg"><input type="checkbox" id="aL"> Light</label>
-        <label class="tg"><input type="checkbox" id="aF"> Fan</label>
-        <label class="tg"><input type="checkbox" id="aA" checked> Alarm</label>
+        <label class="sw"><input type="checkbox" id="aL"><span></span>Light</label>
+        <label class="sw"><input type="checkbox" id="aF"><span></span>Fan</label>
+        <label class="sw"><input type="checkbox" id="aA" checked><span></span>Alarm</label>
       </div>
-      <button id="bVoice">🎙 “Hey Google, turn on the fan”</button>
-      <div class="ct" style="margin-top:10px">Notifications</div>
+      <button id="bVoice" class="voice">🎙 “Hey Google, turn on the fan”</button>
+      <div class="ct" style="margin:10px 2px 4px">Notifications</div>
       <div id="notes" class="notes"><small>None yet</small></div>
     </div>
   </div>
 
-  <div class="mon">
-    <div class="monbar">Serial monitor (USB) <button id="bClr" class="ghost sm">Clear</button></div>
+  <div class="sim2">
+    <div class="simcol">
+      <div class="ch-h"><b>FreeRTOS data flow</b><span class="lg">dots = messages through queues</span></div>
+      <svg id="flow" viewBox="0 0 600 276" role="img" aria-label="Animated RTOS task and queue diagram">
+<g class="fl"><path id="fTmr" d="M108 26 H152"/><path id="fT1T2" d="M264 26 H322"/><path id="fT1T3" d="M264 32 C294 32 292 80 322 80"/><path id="fT1T7" d="M264 38 C290 38 296 140 322 140"/><path id="fT2C" d="M434 26 H488"/><path id="fT3P" d="M434 80 H488"/><path id="fT7o" d="M434 140 H488"/><path id="fApp" d="M108 140 H152"/><path id="fT4o" d="M264 146 C380 206 452 180 488 152"/><path id="fNet" d="M108 196 H152"/><path id="fT6R" d="M264 196 H488"/><path id="fOta" d="M108 250 H152"/><path id="fT5F" d="M264 250 H488"/></g>
+<g class="ql"><text x="130" y="18" text-anchor="middle">sem</text><text x="293" y="18" text-anchor="middle">q_cloud</text><text x="286" y="68" text-anchor="end">q_alert</text><text x="290" y="112" text-anchor="end">notify</text><text x="130" y="132" text-anchor="middle">q_ctrl</text><text x="130" y="188" text-anchor="middle">q_net</text><text x="130" y="242" text-anchor="middle">q_ota</text></g>
+<g class="nd src"><rect x="4" y="8" width="104" height="36" rx="9"/><text x="56.0" y="31">⏱ 3 s timer</text></g><g class="nd src"><rect x="4" y="122" width="104" height="36" rx="9"/><text x="56.0" y="145">App / Voice</text></g><g class="nd src"><rect x="4" y="178" width="104" height="36" rx="9"/><text x="56.0" y="201">Wi-Fi events</text></g><g class="nd src"><rect x="4" y="232" width="104" height="36" rx="9"/><text x="56.0" y="255">OTA job</text></g><g id="tkT1" class="nd "><rect x="152" y="8" width="112" height="36" rx="9"/><text x="208.0" y="31">T1 Sensor</text></g><g id="tkT4" class="nd "><rect x="152" y="122" width="112" height="36" rx="9"/><text x="208.0" y="145">T4 Control</text></g><g id="tkT6" class="nd "><rect x="152" y="178" width="112" height="36" rx="9"/><text x="208.0" y="201">T6 Conn</text></g><g id="tkT5" class="nd "><rect x="152" y="232" width="112" height="36" rx="9"/><text x="208.0" y="255">T5 OTA</text></g><g id="tkT2" class="nd "><rect x="322" y="8" width="112" height="36" rx="9"/><text x="378.0" y="31">T2 Cloud</text></g><g id="tkT3" class="nd "><rect x="322" y="62" width="112" height="36" rx="9"/><text x="378.0" y="85">T3 Alert</text></g><g id="tkT7" class="nd "><rect x="322" y="122" width="112" height="36" rx="9"/><text x="378.0" y="145">T7 Display</text></g><g class="nd snk"><rect x="488" y="8" width="108" height="36" rx="9"/><text x="542.0" y="31">☁ Cloud</text></g><g class="nd snk"><rect x="488" y="62" width="108" height="36" rx="9"/><text x="542.0" y="85">📱 Phone</text></g><g class="nd snk"><rect x="488" y="122" width="108" height="36" rx="9"/><text x="542.0" y="145">OLED · LEDs</text></g><g class="nd snk"><rect x="488" y="178" width="108" height="36" rx="9"/><text x="542.0" y="201">📶 Wi-Fi radio</text></g><g class="nd snk"><rect x="488" y="232" width="108" height="36" rx="9"/><text x="542.0" y="255">💾 OTA flash</text></g>
+</svg>
+      <div class="bits" id="bits"></div>
+    </div>
+    <div class="mon">
+    <div class="monbar">Serial monitor (USB) <button id="bClr" class="sm">Clear</button></div>
     <pre id="log"></pre>
   </div>
+  </div>
+
+
 
   <h3>Things to try</h3>
   <ol>
-    <li>Drag <b>Temperature</b> above 35 °C. On the next sample, T3 raises the alarm: the buzzer beeps, the OLED line blinks and the phone gets the warning. Click <b>BOOT</b> to mute.</li>
-    <li>Lower <b>Temp Limit</b> in the phone panel. The change only takes effect at the next 3 s sample, which shows the queue-driven design.</li>
-    <li>Switch the <b>router OFF</b>, then cross a limit. Sampling and the alarm keep working, the alert is queued, and T6 retries with backoff (5 → 10 → 20 … 60 s). Switch it ON and the queued notification is delivered.</li>
-    <li>Click <b>Start OTA</b>, then turn the router off halfway. The update fails and the board resumes normal operation. Run it again with the router on to reach v1.1.0, which reads 0.5 °C lower because of the new calibration.</li>
-    <li>Unplug the <b>DHT11</b>. After 5 failed reads you get a <i>Sensor fault</i> alert. Plug it back in to get the <i>recovered</i> alert.</li>
+    <li>Drag <b>Temperature</b> above 35 °C. The board glows red, the buzzer rings, the chart shades red and a notification drops down on the phone. Click <b>BOOT</b> (on the drawing or the button) to mute.</li>
+    <li>Switch the <b>router OFF</b>, then cross a limit. Sensing and the alarm keep running, the alert is queued, and T6 retries 5 → 10 → 20 → 60 s. Switch it ON to see the queued alert arrive.</li>
+    <li>Toggle <b>Light</b> or <b>Fan</b> on the phone. Watch the message travel through <code>q_ctrl</code> to T4 and the LED light up.</li>
+    <li>Click <b>Start OTA</b>, then cut the router halfway. The update fails safely. Run it again to reach v1.1.0, which reads 0.5 °C lower.</li>
   </ol>
 </section>
 
 <style>
-  .sim { display:grid; grid-template-columns: 250px 1fr 270px; gap:14px; margin:16px 0; }
-  @media (max-width: 900px) { .sim { grid-template-columns: 1fr; } }
-  .simcol { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:.9rem; }
-  .simcol h4 { margin:12px 0 6px; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
-  .simcol h4:first-child { margin-top:0; }
-  .simcol h5 { margin:14px 0 6px; font-size:.85rem; }
-  .simcol button { display:block; width:100%; margin:4px 0; padding:7px 8px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:7px; cursor:pointer; font:inherit; font-size:.85rem; text-align:left; }
-  .simcol button:hover:not(:disabled) { border-color:var(--accent); background:#eff6ff; }
-  .simcol button:disabled { opacity:.45; cursor:not-allowed; }
-  .btn2 { display:grid; grid-template-columns:1fr 1fr; gap:4px; } .btn2 button { margin:0; text-align:center; }
+  .simhead { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; background:linear-gradient(120deg,#1e3a8a,#2563eb 60%,#0ea5e9); color:#fff; border-radius:16px; padding:16px 22px; margin:16px 0 14px; box-shadow:0 10px 30px rgba(37,99,235,.25); }
+  .sh-t { font-size:1.4rem; font-weight:700; } .sh-s { color:#dbeafe; font-size:.95rem; }
+  .sh-p { display:flex; gap:8px; flex-wrap:wrap; }
+  .hp { padding:5px 14px; border-radius:999px; font-size:.9rem; font-weight:600; background:rgba(255,255,255,.15); color:#bfdbfe; border:1px solid rgba(255,255,255,.25); }
+  .hp.on { background:#fff; color:#1d4ed8; } .hp.bad { background:#dc2626; color:#fff; border-color:#dc2626; animation:blink 1s infinite; }
+  .sim { display:grid; grid-template-columns:250px minmax(0,1fr) 280px; gap:16px; }
+  .sim2 { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:16px; margin-top:16px; align-items:start; }
+  .center { display:flex; flex-direction:column; gap:16px; }
+  .center .simcol { flex:1; display:flex; flex-direction:column; } .center .chartbox { flex:1; min-height:240px; }
+  @media (max-width: 1440px) { .sim { grid-template-columns:270px minmax(0,1fr); grid-template-areas:"ctl center" "phone center"; align-items:start; } .ctl { grid-area:ctl; } .center { grid-area:center; position:sticky; top:12px; } .phone { grid-area:phone; } }
+  @media (max-width: 900px) { .sim, .sim2 { grid-template-columns:1fr; grid-template-areas:none; } .ctl, .center, .phone { grid-area:auto; } }
+  .simcol { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; font-size:1rem; box-shadow:0 2px 8px rgba(15,23,42,.05); }
+  .ctl h4 { margin:14px 0 6px; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:var(--accent2); }
+  .ctl h4:first-child { margin-top:0; }
+  .simcol button, .phone button { display:block; width:100%; margin:5px 0; padding:9px 10px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:9px; cursor:pointer; font:inherit; font-size:.95rem; text-align:center; transition:all .15s; }
+  .simcol button:hover:not(:disabled), .phone button:hover:not(:disabled) { border-color:var(--accent); background:#eff6ff; transform:translateY(-1px); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.pri { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+  button.pri:hover:not(:disabled) { background:#1d4ed8 !important; color:#fff; }
+  .btn2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .btn2 button { margin:0; }
   .ghost { background:transparent !important; }
-  .rng { display:block; margin:6px 0; } .rng input { width:100%; }
-  .tg { display:flex; align-items:center; gap:6px; margin:4px 0; cursor:pointer; }
-  .row { display:flex; gap:10px; align-items:center; justify-content:space-between; }
-  .hint { font-size:.75rem; color:var(--muted); margin:2px 0 0; }
-  .bar { height:6px; background:#e2e8f0; border-radius:4px; overflow:hidden; margin-top:4px; } .bar div { height:100%; width:0; background:var(--accent); transition:width .2s; }
-  .board { background:#0f172a; color:#e2e8f0; border-color:#0f172a; }
-  .board h4, .board h5 { color:#93c5fd; }
-  .pill { font-size:.72rem; padding:1px 8px; border-radius:999px; background:#1e3a8a; color:#dbeafe; text-transform:none; letter-spacing:0; margin-left:6px; }
-  .oledwrap { background:#000; border:6px solid #1a1f24; border-radius:6px; padding:6px; }
-  #oled { width:100%; display:block; image-rendering:pixelated; }
-  .outs { display:flex; justify-content:space-around; margin:14px 0 4px; }
-  .out { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.82rem; } .out small { color:#94a3b8; }
-  .led { width:22px; height:22px; border-radius:50%; border:2px solid #334; background:#222; transition:all .1s; }
-  .led.red.on { background:#ff3b3b; box-shadow:0 0 14px 4px rgba(255,60,60,.7); }
-  .led.green.on { background:#39ff7a; box-shadow:0 0 14px 4px rgba(57,255,122,.6); }
-  .buz { width:30px; height:30px; border-radius:50%; background:#222; border:2px solid #334; display:flex; align-items:center; justify-content:center; color:#555; font-size:16px; }
-  .buz.on { background:#ffb020; color:#3b2600; box-shadow:0 0 16px 6px rgba(255,176,32,.6); }
-  .tasks, .bits { display:flex; flex-wrap:wrap; gap:5px; }
-  .tk { font-size:.75rem; padding:3px 7px; border-radius:6px; background:#1e293b; border:1px solid #334155; transition:background .5s, box-shadow .5s; }
-  .tk.hot { background:#60a5fa; color:#0b1a3a; box-shadow:0 0 10px rgba(96,165,250,.8); transition:none; }
-  .bt { font-size:.72rem; font-family:Consolas, monospace; padding:2px 6px; border-radius:5px; background:#111827; color:#64748b; border:1px solid #1f2937; }
-  .bt.on { background:#f5d90a; color:#2b2400; border-color:#f5d90a; }
-  .phone { background:#f4f6fb; border-radius:22px; border:6px solid #1d2330; }
-  .phbar { font-weight:600; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
-  .pill.off { background:#fde2e2; color:#9b1c1c; } .pill.onl { background:#d9f7e8; color:#2563eb; }
-  .card2 { background:#fff; border-radius:12px; padding:10px 12px; margin:8px 0; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  .ct { font-weight:600; font-size:.85rem; color:var(--muted); }
-  .big { font-size:1.3rem; font-weight:600; margin:2px 0; }
-  .sws { display:flex; justify-content:space-between; }
-  .phone fieldset:disabled, .phone .dis { opacity:.45; }
-  .notes { max-height:190px; overflow-y:auto; }
-  .nt { background:#fff; border-left:4px solid #dc2626; border-radius:8px; padding:6px 8px; margin:6px 0; font-size:.8rem; box-shadow:0 1px 2px rgba(0,0,0,.08); animation:pop .35s; }
-  .nt.ok { border-left-color:#16a34a; }
-  .nt small { color:var(--muted); display:block; }
+  .rng { display:block; margin:8px 0; font-size:1rem; } .rng input { width:100%; accent-color:var(--accent); height:22px; }
+  .rng b { color:var(--accent2); }
+  .tg { display:flex; align-items:center; gap:8px; margin:6px 0; cursor:pointer; font-size:1rem; } .tg input { width:18px; height:18px; accent-color:var(--accent); }
+  .row { display:flex; gap:10px; align-items:center; justify-content:space-between; } select { font:inherit; padding:3px 6px; border-radius:6px; }
+  .hint { font-size:.85rem; color:var(--muted); margin:4px 0 0; }
+  .bar { height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden; margin-top:4px; } .bar div { height:100%; width:0; background:linear-gradient(90deg,#2563eb,#0ea5e9); transition:width .25s; }
+  /* stage */
+  .stage { position:relative; background:#fff; border:1px solid var(--line); border-radius:16px; padding:10px; box-shadow:0 2px 8px rgba(15,23,42,.05); transition:box-shadow .3s; }
+  .stage svg { width:100%; height:auto; display:block; }
+  .stage.alarm { box-shadow:0 0 0 3px #fca5a5, 0 0 40px rgba(220,38,38,.35); animation:alarmP 1s infinite; }
+  @keyframes alarmP { 50% { box-shadow:0 0 0 3px #ef4444, 0 0 55px rgba(220,38,38,.5); } }
+  .stagemsg { position:absolute; right:18px; bottom:16px; background:#dc2626; color:#fff; font-weight:700; padding:6px 16px; border-radius:999px; font-size:1rem; opacity:0; transition:opacity .3s; pointer-events:none; white-space:nowrap; }
+  .stage.alarm .stagemsg { opacity:1; }
+  .wire { fill:none; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; opacity:.85; }
+  .wire.act { stroke-dasharray:8 7; animation:dash .45s linear infinite; opacity:1; stroke-width:5; }
+  @keyframes dash { to { stroke-dashoffset:-15; } }
+  .lnk { fill:none; stroke:#cbd5e1; stroke-width:3; stroke-dasharray:4 6; }
+  .lnk.on { stroke:#2563eb; animation:dash .6s linear infinite; }
+  .dev-b { fill:#e2e8f0; stroke:#94a3b8; } .dev-s { stroke:#94a3b8; stroke-width:3; stroke-linecap:round; }
+  .cloud-b { fill:#e2e8f0; stroke:#94a3b8; stroke-width:2; }
+  .dev-t { font-size:13px; font-weight:600; fill:#64748b; }
+  .dev.on .dev-b { fill:#dbeafe; stroke:#2563eb; } .dev.on .dev-s { stroke:#2563eb; } .dev.on .dev-t { fill:#1d4ed8; }
+  .dev.on .cloud-b { fill:url(#cloudG); stroke:#1d4ed8; } .dev.on .cl-t { fill:#fff; }
+  .dev.off .dev-b { fill:#fee2e2; stroke:#dc2626; } .dev.off .dev-t { fill:#dc2626; }
+  .led2.r { fill:#7f1d1d; } .led2.g { fill:#14532d; } .led2 { stroke:#cbd5e1; stroke-width:2; transition:fill .1s; }
+  .led2.r.on { fill:#ff3b3b; filter:url(#glow); } .led2.g.on { fill:#22ff6a; filter:url(#glow); }
+  .ring { fill:none; stroke:#f59e0b; stroke-width:4; opacity:0; transform-box:fill-box; transform-origin:center; }
+  #gBuz.on .ring { animation:ring .7s ease-out infinite; } #gBuz.on .r2 { animation-delay:.35s; }
+  @keyframes ring { 0% { transform:scale(1); opacity:.9; } 100% { transform:scale(1.9); opacity:0; } }
+  .lab { font-size:15px; font-weight:600; fill:#334155; } .pcb-t { font-size:9px; fill:#bfdbfe; }
+  .bub-t { font-size:14px; font-weight:700; fill:#fff; } .chip-t { font-size:13px; font-weight:700; fill:#1e293b; } .chip-s { font-size:9px; fill:#475569; }
+  .xiao-t { font-size:13px; font-weight:700; fill:#fff; letter-spacing:.1em; } .boot-t { font-size:9px; font-weight:700; fill:#0f172a; }
+  .pin-t { font-size:12px; font-weight:700; fill:#cbd5e1; }
+  .clk { cursor:pointer; } .clk:hover rect { stroke:#2563eb; stroke-width:3; }
+  /* phone */
+  .phone { position:relative; background:#f1f5f9; border:10px solid #0f172a; border-radius:38px; padding:30px 12px 14px; box-shadow:0 18px 40px rgba(15,23,42,.25); overflow:hidden; font-size:1rem; }
+  .notch { position:absolute; top:0; left:50%; transform:translateX(-50%); width:110px; height:20px; background:#0f172a; border-radius:0 0 14px 14px; }
+  .pstat { position:absolute; top:4px; left:22px; right:22px; display:flex; justify-content:space-between; font-size:.75rem; font-weight:700; color:#0f172a; }
+  .banner { position:absolute; left:10px; right:10px; top:-90px; background:rgba(255,255,255,.97); border-radius:16px; padding:10px 12px; box-shadow:0 10px 25px rgba(0,0,0,.25); z-index:3; transition:top .4s cubic-bezier(.2,.9,.3,1.2); font-size:.92rem; border-left:5px solid #dc2626; }
+  .banner b { display:block; font-size:.78rem; color:var(--muted); } .banner.show { top:26px; } .banner.ok { border-left-color:#16a34a; }
+  .phbar { font-weight:700; font-size:1.05rem; display:flex; justify-content:space-between; align-items:center; margin:2px 2px 8px; }
+  .pill { font-size:.8rem; padding:2px 10px; border-radius:999px; }
+  .pill.off { background:#fee2e2; color:#b91c1c; } .pill.onl { background:#dcfce7; color:#15803d; }
+  .card2 { background:#fff; border-radius:14px; padding:12px 14px; margin:8px 0; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .ct { font-weight:700; font-size:.9rem; color:var(--muted); }
+  .room .big { font-size:2rem; font-weight:800; color:var(--accent2); line-height:1.2; } .room .big small { font-size:1rem; color:var(--muted); font-weight:600; } .sep { color:#cbd5e1; }
+  .st b.bad { color:#dc2626; } .age { color:var(--muted); }
+  .sws { display:flex; justify-content:space-between; gap:6px; }
+  .sw { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.9rem; font-weight:600; cursor:pointer; }
+  .sw input { display:none; } .sw span { width:44px; height:26px; border-radius:13px; background:#cbd5e1; position:relative; transition:background .2s; }
+  .sw span::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .2s; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .sw input:checked + span { background:var(--accent); } .sw input:checked + span::after { left:21px; }
+  .sw input:disabled + span { opacity:.45; }
+  .voice { background:#fff !important; border-radius:22px !important; font-size:.92rem !important; }
+  .notes { max-height:200px; overflow-y:auto; }
+  .nt { background:#fff; border-left:5px solid #dc2626; border-radius:10px; padding:8px 10px; margin:6px 0; font-size:.9rem; box-shadow:0 1px 2px rgba(0,0,0,.08); animation:pop .35s; }
+  .nt.ok { border-left-color:#16a34a; } .nt small { color:var(--muted); display:block; font-size:.75rem; }
   @keyframes pop { from { transform:translateY(-6px); opacity:0; } to { transform:none; opacity:1; } }
-  .mon { border-radius:10px; overflow:hidden; border:1px solid #1e293b; }
-  .monbar { background:#1e293b; color:#cbd5e1; padding:6px 12px; font-size:.85rem; display:flex; justify-content:space-between; align-items:center; }
-  .sm { width:auto !important; display:inline-block !important; padding:2px 10px !important; color:#cbd5e1; border-color:#475569 !important; background:transparent; border-radius:6px; cursor:pointer; }
-  #log { margin:0; border-radius:0; height:260px; overflow-y:auto; font-size:.8rem; line-height:1.45; white-space:pre-wrap; }
-  #log .I { color:#86efac; } #log .W { color:#fde047; } #log .E { color:#fca5a5; } #log .U { color:#94a3b8; font-style:italic; }
+  @keyframes blink { 50% { opacity:.55; } }
+  /* chart + flow */
+  .ch-h { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px; font-size:1.05rem; }
+  .lg { font-size:.85rem; color:var(--muted); display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .lg i { display:inline-block; width:16px; height:4px; border-radius:2px; } .lg i.dash { background:repeating-linear-gradient(90deg,#dc2626 0 5px,transparent 5px 9px); }
+  .chartbox { position:relative; height:270px; } #chart { position:absolute; inset:0; width:100%; height:100%; }
+  #flow { width:100%; height:auto; display:block; }
+  .fl path { fill:none; stroke:#cbd5e1; stroke-width:2.5; }
+  .ql text { font-size:11.5px; fill:#2563eb; font-family:Consolas, monospace; font-weight:700; }
+  .nd rect { fill:#fff; stroke:#94a3b8; stroke-width:1.5; transition:fill .4s; }
+  .nd text { font-size:14.5px; font-weight:700; fill:#1e293b; text-anchor:middle; transition:fill .4s; }
+  .nd.src rect { fill:#f1f5f9; stroke:#cbd5e1; } .nd.snk rect { fill:#eff6ff; stroke:#93c5fd; }
+  .nd.hot rect { fill:#2563eb; stroke:#1d4ed8; transition:none; } .nd.hot text { fill:#fff; transition:none; }
+  .bits { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .bt { font-size:.8rem; font-family:Consolas, monospace; padding:3px 9px; border-radius:6px; background:#f1f5f9; color:#94a3b8; border:1px solid #e2e8f0; font-weight:700; }
+  .bt.on { background:#fde047; color:#422006; border-color:#eab308; }
+  /* monitor */
+  .mon { border-radius:14px; overflow:hidden; border:1px solid #1e293b; display:flex; flex-direction:column; background:#0f172a; }
+  .monbar { background:#1e293b; color:#e2e8f0; padding:8px 14px; font-size:.95rem; display:flex; justify-content:space-between; align-items:center; }
+  .sm { width:auto !important; display:inline-block !important; padding:3px 12px !important; color:#e2e8f0; border:1px solid #475569 !important; background:transparent; border-radius:6px; cursor:pointer; font:inherit; font-size:.85rem; }
+  #log { margin:0; border-radius:0; height:318px; overflow-y:auto; font-size:.9rem; line-height:1.5; white-space:pre-wrap; }
+  #log .I { color:#86efac; } #log .W { color:#fde047; } #log .E { color:#fca5a5; } #log .U { color:#93c5fd; font-style:italic; }
 </style>
 
 <script>
-(function () {
+{
   const $ = id => document.getElementById(id);
   const FONT = [[0x00,0x00,0x00,0x00,0x00],[0x00,0x00,0x5F,0x00,0x00],[0x00,0x07,0x00,0x07,0x00],[0x14,0x7F,0x14,0x7F,0x14],[0x24,0x2A,0x7F,0x2A,0x12],[0x23,0x13,0x08,0x64,0x62],[0x36,0x49,0x55,0x22,0x50],[0x00,0x05,0x03,0x00,0x00],[0x00,0x1C,0x22,0x41,0x00],[0x00,0x41,0x22,0x1C,0x00],[0x14,0x08,0x3E,0x08,0x14],[0x08,0x08,0x3E,0x08,0x08],[0x00,0x50,0x30,0x00,0x00],[0x08,0x08,0x08,0x08,0x08],[0x00,0x60,0x60,0x00,0x00],[0x20,0x10,0x08,0x04,0x02],[0x3E,0x51,0x49,0x45,0x3E],[0x00,0x42,0x7F,0x40,0x00],[0x42,0x61,0x51,0x49,0x46],[0x21,0x41,0x45,0x4B,0x31],[0x18,0x14,0x12,0x7F,0x10],[0x27,0x45,0x45,0x45,0x39],[0x3C,0x4A,0x49,0x49,0x30],[0x01,0x71,0x09,0x05,0x03],[0x36,0x49,0x49,0x49,0x36],[0x06,0x49,0x49,0x29,0x1E],[0x00,0x36,0x36,0x00,0x00],[0x00,0x56,0x36,0x00,0x00],[0x08,0x14,0x22,0x41,0x00],[0x14,0x14,0x14,0x14,0x14],[0x00,0x41,0x22,0x14,0x08],[0x02,0x01,0x51,0x09,0x06],[0x32,0x49,0x79,0x41,0x3E],[0x7E,0x11,0x11,0x11,0x7E],[0x7F,0x49,0x49,0x49,0x36],[0x3E,0x41,0x41,0x41,0x22],[0x7F,0x41,0x41,0x22,0x1C],[0x7F,0x49,0x49,0x49,0x41],[0x7F,0x09,0x09,0x09,0x01],[0x3E,0x41,0x49,0x49,0x7A],[0x7F,0x08,0x08,0x08,0x7F],[0x00,0x41,0x7F,0x41,0x00],[0x20,0x40,0x41,0x3F,0x01],[0x7F,0x08,0x14,0x22,0x41],[0x7F,0x40,0x40,0x40,0x40],[0x7F,0x02,0x0C,0x02,0x7F],[0x7F,0x04,0x08,0x10,0x7F],[0x3E,0x41,0x41,0x41,0x3E],[0x7F,0x09,0x09,0x09,0x06],[0x3E,0x41,0x51,0x21,0x5E],[0x7F,0x09,0x19,0x29,0x46],[0x46,0x49,0x49,0x49,0x31],[0x01,0x01,0x7F,0x01,0x01],[0x3F,0x40,0x40,0x40,0x3F],[0x1F,0x20,0x40,0x20,0x1F],[0x3F,0x40,0x38,0x40,0x3F],[0x63,0x14,0x08,0x14,0x63],[0x07,0x08,0x70,0x08,0x07],[0x61,0x51,0x49,0x45,0x43],[0x00,0x7F,0x41,0x41,0x00],[0x02,0x04,0x08,0x10,0x20],[0x00,0x41,0x41,0x7F,0x00],[0x04,0x02,0x01,0x02,0x04],[0x40,0x40,0x40,0x40,0x40],[0x00,0x01,0x02,0x04,0x00],[0x20,0x54,0x54,0x54,0x78],[0x7F,0x48,0x44,0x44,0x38],[0x38,0x44,0x44,0x44,0x20],[0x38,0x44,0x44,0x48,0x7F],[0x38,0x54,0x54,0x54,0x18],[0x08,0x7E,0x09,0x01,0x02],[0x0C,0x52,0x52,0x52,0x3E],[0x7F,0x08,0x04,0x04,0x78],[0x00,0x44,0x7D,0x40,0x00],[0x20,0x40,0x44,0x3D,0x00],[0x7F,0x10,0x28,0x44,0x00],[0x00,0x41,0x7F,0x40,0x00],[0x7C,0x04,0x18,0x04,0x78],[0x7C,0x08,0x04,0x04,0x78],[0x38,0x44,0x44,0x44,0x38],[0x7C,0x14,0x14,0x14,0x08],[0x08,0x14,0x14,0x18,0x7C],[0x7C,0x08,0x04,0x04,0x08],[0x48,0x54,0x54,0x54,0x20],[0x04,0x3F,0x44,0x40,0x20],[0x3C,0x40,0x40,0x20,0x7C],[0x1C,0x20,0x40,0x20,0x1C],[0x3C,0x40,0x30,0x40,0x3C],[0x44,0x28,0x10,0x28,0x44],[0x0C,0x50,0x50,0x50,0x3C],[0x44,0x64,0x54,0x4C,0x44],[0x00,0x08,0x36,0x41,0x00],[0x00,0x00,0x7F,0x00,0x00],[0x00,0x41,0x36,0x08,0x00],[0x10,0x08,0x08,0x10,0x08]];
 
-  /* ---------------- OLED (same 5x7 font & layout as main.c) ---------------- */
+  /* ---------- OLED (same 5x7 font & layout as main.c) ---------- */
   const cv = $('oled'), cx = cv.getContext('2d'), SC = 3, fb = new Uint8Array(512);
   const oClear = () => fb.fill(0);
   function oText(row, s) {
@@ -424,7 +570,7 @@
   }
   const oInv = row => { for (let i = 0; i < 128; i++) fb[row * 128 + i] ^= 0xFF; };
   function oFlush() {
-    cx.fillStyle = '#000'; cx.fillRect(0, 0, 384, 96); cx.fillStyle = '#dff4ff';
+    cx.fillStyle = '#000'; cx.fillRect(0, 0, 384, 96); cx.fillStyle = '#e0f2ff';
     for (let p = 0; p < 4; p++) for (let x = 0; x < 128; x++) {
       const b = fb[p * 128 + x]; if (!b) continue;
       for (let bit = 0; bit < 8; bit++) if (b & (1 << bit)) cx.fillRect(x * SC, (p * 8 + bit) * SC, SC - 0.6, SC - 0.6);
@@ -432,19 +578,26 @@
   }
   const f = (v, w, d) => v.toFixed(d).padStart(w);
 
-  /* ---------------- tasks & bits ---------------- */
-  const TASKS = [['T1', 'T1 Sensor'], ['T2', 'T2 Cloud'], ['T3', 'T3 Alert'], ['T4', 'T4 Control'], ['T5', 'T5 OTA'], ['T6', 'T6 Conn'], ['T7', 'T7 Display']];
-  $('tasks').innerHTML = TASKS.map(([k, n]) => `<span class="tk" id="tk${k}">${n}</span>`).join('');
+  /* ---------- visual helpers ---------- */
   const BITS = ['WIFI_UP', 'CLOUD_UP', 'PROVISIONING', 'OTA_ACTIVE', 'ALARM'];
   $('bits').innerHTML = BITS.map(b => `<span class="bt" id="bt${b}">${b}</span>`).join('');
-  function pulse(k) { const e = $('tk' + k); e.classList.add('hot'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('hot'), 350); }
+  function pulse(k) { const e = $('tk' + k); if (!e) return; e.classList.add('hot'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('hot'), 420); }
+  function flow(id, color) {
+    const p = $(id); if (!p || document.hidden) return;
+    const L = p.getTotalLength(), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('r', '6'); c.setAttribute('fill', color || '#2563eb'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '2');
+    $('flow').appendChild(c);
+    const t0 = performance.now(), D = 600;
+    (function step(t) { const k = Math.min(1, (t - t0) / D), pt = p.getPointAtLength(L * k); c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); if (k < 1) requestAnimationFrame(step); else c.remove(); })(t0);
+  }
+  function wire(id, ms) { const w = $(id); if (!w) return; w.classList.add('act'); clearTimeout(w._t); w._t = setTimeout(() => w.classList.remove('act'), ms || 700); }
 
-  /* ---------------- sim clock & scheduler ---------------- */
+  /* ---------- sim clock & scheduler ---------- */
   let now = 0, timers = [], speed = 10;
   const at = (d, fn, tag) => timers.push({ t: now + d, fn, tag });
   const cancel = tag => { timers = timers.filter(x => x.tag !== tag); };
 
-  /* ---------------- serial log ---------------- */
+  /* ---------- serial log ---------- */
   const logEl = $('log'); let lines = 0;
   function log(lvl, msg) {
     const span = document.createElement('span'); span.className = lvl;
@@ -453,17 +606,17 @@
     logEl.scrollTop = logEl.scrollHeight;
   }
 
-  /* ---------------- sound ---------------- */
+  /* ---------- sound ---------- */
   let ac = null, osc = null;
   function tone(on) {
     if (!$('snd').checked) on = false;
-    if (on && !osc) { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); osc = ac.createOscillator(); const g = ac.createGain(); g.gain.value = 0.04; osc.frequency.value = 2700; osc.connect(g).connect(ac.destination); osc.start(); }
+    if (on && !osc && ac) { osc = ac.createOscillator(); const g = ac.createGain(); g.gain.value = 0.04; osc.frequency.value = 2700; osc.connect(g).connect(ac.destination); osc.start(); }
     if (!on && osc) { osc.stop(); osc = null; }
   }
 
-  /* ---------------- state (mirrors app_state_t + event bits) ---------------- */
-  let S, P, app;
-  function freshPersistent() { return { provisioned: true, tl: 35, hl: 85, ver: '1.0.0', note: 'v1.0 base', cal: 0 }; }
+  /* ---------- state (mirrors app_state_t + event bits) ---------- */
+  let S, P, app, hist = [];
+  const freshPersistent = () => ({ provisioned: true, tl: 35, hl: 85, ver: '1.0.0', note: 'v1.0 base', cal: 0 });
   function freshState() {
     return { bootAt: now, booting: true, wifi: false, cloud: false, prov: false, ota: false, otaPct: 0, connecting: false,
       light: false, fan: false, alarmEn: true, muted: false, alarmActive: false, beepPhase: false,
@@ -472,7 +625,7 @@
       pendingReport: false, lastReport: -1e9, backoff: 5000, downSince: 0 };
   }
 
-  /* ---------------- boot ---------------- */
+  /* ---------- boot ---------- */
   function boot() {
     timers = []; S = freshState();
     log('I', `==== EGB4143 Smart Environmental Data Logger (${P.note}) ====`);
@@ -488,11 +641,11 @@
     }, 'boot');
   }
 
-  /* ---------------- T1 sensor (3 s software timer -> semaphore) ---------------- */
+  /* ---------- T1 sensor (3 s software timer -> semaphore) ---------- */
   function sample() {
     at(3000, sample, 'sample');
     if (S.ota) return;
-    pulse('T1'); S.seq++;
+    pulse('T1'); flow('fTmr', '#64748b'); wire('wDht'); S.seq++;
     let m;
     if (!$('inDht').checked) {
       S.fails++; m = { ok: false };
@@ -502,32 +655,32 @@
       m = { ok: true, t, h }; S.last = m; S.have = true; S.fails = 0;
       log('I', `[T1 SENSOR] #${S.seq} T=${t.toFixed(1)}C H=${h.toFixed(0)}%`);
     }
-    S.pendingReport = true;        // -> q_cloud
-    alertEval(m);                  // -> q_alert
-    pulse('T7');                   // notify display
+    S.pendingReport = true; setTimeout(() => flow('fT1T2'), 250);
+    setTimeout(() => flow('fT1T3', '#dc2626'), 250); alertEval(m);
+    setTimeout(() => { flow('fT1T7', '#7c3aed'); pulse('T7'); }, 250); setTimeout(() => { flow('fT7o', '#7c3aed'); wire('wSda'); wire('wScl'); }, 800);
+    hist.push({ t: m.ok ? m.t : null, h: m.ok ? m.h : null, a: S.alarmActive }); if (hist.length > 60) hist.shift(); drawChart();
   }
 
-  /* ---------------- T2 cloud (rate-limited batched reports) ---------------- */
+  /* ---------- T2 cloud (rate-limited batched reports) ---------- */
   function cloudCheck() {
     at(1000, cloudCheck, 'cloud');
     if (!S.pendingReport || !S.cloud || S.ota || now - S.lastReport < 10000) return;
-    pulse('T2');
+    pulse('T2'); flow('fT2C', '#0ea5e9');
     const t = S.last ? S.last.t : 0, h = S.last ? S.last.h : 0;
     log('I', `[T2 CLOUD] Reported T=${t.toFixed(1)} H=${h.toFixed(0)} status='${S.status}'`);
     app.t = S.have ? t : null; app.h = S.have ? h : null; app.s = S.status; app.at = now;
     S.lastReport = now; S.pendingReport = false;
   }
 
-  /* ---------------- T3 alerts (thresholds + hysteresis) ---------------- */
+  /* ---------- T3 alerts (thresholds + hysteresis) ---------- */
   function sendAlert(msg) {
     log('W', `[T3 ALERT] ${msg}`);
-    if (S.cloud) { phoneNote(msg); S.pendingAlert = null; return; }
+    if (S.cloud) { setTimeout(() => flow('fT3P', '#dc2626'), 300); phoneNote(msg); S.pendingAlert = null; return; }
     S.pendingAlert = msg; log('W', '[T3 ALERT] Cloud offline - notification queued');
   }
   function alertEval(m) {
     pulse('T3');
-    if (m.ok) S.lastGood = m; else { m = { ok: false, t: S.lastGood.t, h: S.lastGood.h }; }
-    const was = S.tHigh || S.hHigh;
+    if (m.ok) S.lastGood = m; else m = { ok: false, t: S.lastGood.t, h: S.lastGood.h };
     if (m.ok) {
       if (S.fault) { S.fault = false; sendAlert('DHT11 sensor recovered'); }
       if (!S.tHigh && m.t >= P.tl) { S.tHigh = true; sendAlert(`Warning! High Temperature Detected: ${m.t.toFixed(1)}°C`); S.lastNotify = now; }
@@ -539,31 +692,30 @@
     if (alarm && now - S.lastNotify > 300000) { sendAlert(`Still in alarm: ${m.t.toFixed(1)}°C, ${m.h.toFixed(0)}%`); S.lastNotify = now; }
     S.status = S.tHigh ? `HIGH TEMP ${m.t.toFixed(1)}C` : S.hHigh ? `HIGH HUMIDITY ${m.h.toFixed(0)}%` : S.fault ? 'SENSOR FAULT' : 'Normal';
     S.alarmActive = alarm; if (!alarm) S.muted = false;
-    if (alarm !== was) pulse('T7');
   }
   function beepTick() { at(300, beepTick, 'beep'); const want = S.alarmActive && S.alarmEn && !S.muted; S.beepPhase = want ? !S.beepPhase : false; }
 
-  /* ---------------- T4 control (app / voice / buttons) ---------------- */
+  /* ---------- T4 control (app / voice / buttons) ---------- */
   function ctrl(type, val, src) {
     const srcName = src === 'cloud' ? 'CLOUD(app/voice)' : 'BUTTON';
     if (src === 'cloud') {
       const dev = { light: 'Light.Power', fan: 'Fan.Power', alarm: 'Alarm.Power', tl: 'Room.Temp Limit', hl: 'Room.Humidity Limit' }[type];
-      log('I', `[CB] ${dev} write from cloud (app/Alexa/Google)`);
+      log('I', `[CB] ${dev} write from cloud (app/Alexa/Google)`); flow('fApp', '#16a34a');
     }
-    pulse('T4');
+    setTimeout(() => { pulse('T4'); flow('fT4o', '#16a34a'); }, 300);
     switch (type) {
-      case 'light': S.light = val; log('I', `[T4 CTRL] Light ${val ? 'ON' : 'OFF'} (${srcName})`); break;
-      case 'fan': S.fan = val; log('I', `[T4 CTRL] Fan ${val ? 'ON' : 'OFF'} (${srcName})`); break;
+      case 'light': S.light = val; wire('wLight'); log('I', `[T4 CTRL] Light ${val ? 'ON' : 'OFF'} (${srcName})`); break;
+      case 'fan': S.fan = val; wire('wFan'); log('I', `[T4 CTRL] Fan ${val ? 'ON' : 'OFF'} (${srcName})`); break;
       case 'alarm': S.alarmEn = val; log('I', `[T4 CTRL] Alarm ${val ? 'ENABLED' : 'DISABLED'} (${srcName})`); break;
       case 'mute': S.muted = true; log('I', `[T4 CTRL] Alarm buzzer muted (${srcName})`); break;
-      case 'tl': P.tl = val; log('I', `[T4 CTRL] Temp limit = ${val.toFixed(1)}C`); break;
+      case 'tl': P.tl = val; log('I', `[T4 CTRL] Temp limit = ${val.toFixed(1)}C`); drawChart(); break;
       case 'hl': P.hl = val; log('I', `[T4 CTRL] Humidity limit = ${val.toFixed(0)}%`); break;
     }
-    pulse('T7');
   }
 
-  /* ---------------- T6 connectivity ---------------- */
-  function radio() {   // models app_network's auto-reconnect loop
+  /* ---------- T6 connectivity ---------- */
+  function netPulse() { pulse('T6'); flow('fNet', '#f59e0b'); setTimeout(() => flow('fT6R', '#f59e0b'), 300); }
+  function radio() {
     at(500, radio, 'radio');
     if (!S.wifi && !S.downSince && P.provisioned && !S.prov && !$('inRouter').checked && !S.booting) wifiLost(201);
     if (!S.wifi && !S.connecting && P.provisioned && !S.prov && $('inRouter').checked && !S.booting) {
@@ -573,7 +725,7 @@
   function gotIp() {
     S.connecting = false;
     if (!$('inRouter').checked) return;
-    S.wifi = true; S.rssi = -52 - Math.round(Math.random() * 12); pulse('T6');
+    S.wifi = true; S.rssi = -52 - Math.round(Math.random() * 12); netPulse();
     if (S.downSince) log('I', `[T6 NET] Wi-Fi recovered after ${Math.round((now - S.downSince) / 1000)} s`);
     else log('I', '[T6 NET] Wi-Fi connected, got IP');
     S.downSince = 0; S.backoff = 5000; cancel('wd');
@@ -581,7 +733,7 @@
   }
   function mqttUp() {
     if (!S.wifi) return;
-    S.cloud = true; pulse('T6');
+    S.cloud = true; netPulse();
     log('I', '[T6 NET] RainMaker MQTT handshake complete - cloud ONLINE');
     pulse('T2'); log('I', '[T2 CLOUD] Re-sync after reconnect'); S.pendingReport = true; S.lastReport = -1e9;
     if (S.pendingAlert) at(600, () => { if (S.pendingAlert && S.cloud) { const m = S.pendingAlert; pulse('T3'); sendAlert(m); } }, 'flush');
@@ -590,14 +742,14 @@
     const hadCloud = S.cloud;
     S.wifi = false; S.cloud = false; S.connecting = false; cancel('conn'); cancel('mqtt');
     if (!S.downSince) S.downSince = now;
-    pulse('T6'); log('W', `[T6 NET] Wi-Fi lost (reason ${reason}) - auto reconnect running`);
+    netPulse(); log('W', `[T6 NET] Wi-Fi lost (reason ${reason}) - auto reconnect running`);
     if (hadCloud) log('W', '[T6 NET] RainMaker MQTT disconnected - client will retry');
     if (S.ota) otaFail();
     cancel('wd'); at(S.backoff, watchdog, 'wd');
   }
   function watchdog() {
     if (S.wifi || S.prov) return;
-    pulse('T6');
+    netPulse();
     log('W', `[T6 NET] Still offline (${Math.round((now - S.downSince) / 1000)} s) - retry, next in ${Math.round(S.backoff * 2 / 1000)} s`);
     S.backoff = Math.min(S.backoff * 2, 60000);
     at(S.backoff, watchdog, 'wd');
@@ -605,16 +757,16 @@
   function enterProv() {
     S.prov = true; S.status = 'Setup via app';
     log('I', 'Provisioning QR payload: {"ver":"v1","name":"PROV_a1b2c3","pop":"5e3f9a1c","transport":"ble"}');
-    pulse('T6'); log('W', '[T6 NET] Provisioning mode: open the ESP RainMaker app and scan the QR code');
+    netPulse(); log('W', '[T6 NET] Provisioning mode: open the ESP RainMaker app and scan the QR code');
   }
 
-  /* ---------------- T5 OTA ---------------- */
+  /* ---------- T5 OTA ---------- */
   function startOta() {
     log('U', 'Dashboard: Start OTA job "envlogger-1.1.0" (Force Push)');
-    pulse('T5'); log('W', '[T5 OTA] Update starting - pausing sampling & cloud reports');
+    pulse('T5'); flow('fOta', '#0ea5e9'); log('W', '[T5 OTA] Update starting - pausing sampling & cloud reports');
     S.ota = true; S.otaPct = 0; S.status = 'OTA updating...';
     const step = () => {
-      S.otaPct += 10; pulse('T5'); if (S.otaPct % 30 === 0) log('I', '[T5 OTA] Downloading...');
+      S.otaPct += 10; pulse('T5'); flow('fT5F', '#0ea5e9'); if (S.otaPct % 30 === 0) log('I', '[T5 OTA] Downloading...');
       if (S.otaPct < 100) { at(800, step, 'ota'); return; }
       log('W', '[T5 OTA] Success - device will reboot into the new firmware'); S.status = 'OTA OK - rebooting';
       at(1500, () => { P.ver = '1.1.0'; P.note = 'v1.1 cal'; P.cal = -0.5; log('U', 'esp_restart() - booting new image from ota_1'); boot(); }, 'ota');
@@ -626,15 +778,59 @@
     log('E', '[T5 OTA] Update FAILED - resuming normal operation'); S.status = 'OTA failed';
   }
 
-  /* ---------------- phone ---------------- */
+  /* ---------- phone ---------- */
   function phoneNote(msg) {
-    const box = $('notes'); if (box.querySelector('small') && !box.querySelector('.nt')) box.innerHTML = '';
-    const d = document.createElement('div'); d.className = 'nt' + (/normal|recovered/i.test(msg) ? ' ok' : '');
+    const ok = /normal|recovered/i.test(msg);
+    const box = $('notes'); if (!box.querySelector('.nt')) box.innerHTML = '';
+    const d = document.createElement('div'); d.className = 'nt' + (ok ? ' ok' : '');
     d.innerHTML = `<small>EGB4143 Env Logger · now</small>`; d.appendChild(document.createTextNode(msg));
     box.prepend(d);
+    const b = $('banner'); $('bannerTxt').textContent = msg; b.classList.toggle('ok', ok);
+    b.classList.add('show'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('show'), 3200);
   }
 
-  /* ---------------- render (T7 display_task logic) ---------------- */
+  /* ---------- live chart ---------- */
+  function drawChart() {
+    const c = $('chart'), W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const L = 44, R = 46, T = 12, B = 26, w = W - L - R, h = H - T - B, N = 60;
+    const xs = i => L + w * (i + (N - hist.length)) / (N - 1);
+    const yT = v => T + h * (1 - (v - 15) / 35), yH = v => T + h * (1 - (v - 20) / 80);
+    g.font = '13px Segoe UI, sans-serif'; g.lineWidth = 1;
+    for (let v = 15; v <= 50; v += 5) { const y = yT(v); g.strokeStyle = '#eef2f7'; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.fillStyle = '#2563eb'; g.fillText(v + '°', 8, y + 4); }
+    g.fillStyle = '#0891b2'; for (let v = 20; v <= 100; v += 20) g.fillText(v + '%', W - R + 8, yH(v) + 4);
+    g.fillStyle = '#64748b'; g.fillText('last 3 min', L, H - 6);
+    g.save(); g.beginPath(); g.rect(L, T, w, h); g.clip();
+    const bw = w / (N - 1);
+    hist.forEach((p, i) => { if (p.a) { g.fillStyle = 'rgba(220,38,38,.12)'; g.fillRect(xs(i) - bw / 2, T, bw, h); } });
+    const seg = (arr, yf) => { const out = []; let cur = []; arr.forEach((v, i) => { if (v == null) { if (cur.length) out.push(cur); cur = []; } else cur.push([xs(i), yf(v)]); }); if (cur.length) out.push(cur); return out; };
+    for (const sgm of seg(hist.map(p => p.t), yT)) {
+      if (sgm.length > 1) {
+        const gr = g.createLinearGradient(0, T, 0, T + h); gr.addColorStop(0, 'rgba(37,99,235,.28)'); gr.addColorStop(1, 'rgba(37,99,235,0)');
+        g.fillStyle = gr; g.beginPath(); g.moveTo(sgm[0][0], T + h); sgm.forEach(([x, y]) => g.lineTo(x, y)); g.lineTo(sgm[sgm.length - 1][0], T + h); g.closePath(); g.fill();
+      }
+    }
+    const line = (arr, yf, col, dash, lw) => { g.setLineDash(dash); g.strokeStyle = col; g.lineWidth = lw; for (const sgm of seg(arr, yf)) { g.beginPath(); sgm.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); } g.setLineDash([]); };
+    line(hist.map(p => p.h), yH, '#06b6d4', [6, 4], 2.5);
+    line(hist.map(p => p.t), yT, '#2563eb', [], 3.5);
+    g.setLineDash([8, 6]); g.strokeStyle = '#dc2626'; g.lineWidth = 2; const yl = yT(P.tl); g.beginPath(); g.moveTo(L, yl); g.lineTo(W - R, yl); g.stroke(); g.setLineDash([]);
+    g.restore();
+    g.fillStyle = '#dc2626'; g.font = 'bold 13px Segoe UI, sans-serif'; g.fillText(`limit ${P.tl.toFixed(1)}°C`, L + 6, Math.max(T + 12, yl - 7));
+    const lastI = hist.length - 1, lp = hist[lastI];
+    if (lp && lp.t != null) {
+      const x = xs(lastI), y = yT(lp.t);
+      g.fillStyle = lp.a ? '#dc2626' : '#2563eb'; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
+      const txt = lp.t.toFixed(1) + '°C'; g.font = 'bold 14px Segoe UI, sans-serif'; const tw = g.measureText(txt).width;
+      const bx = Math.min(x - tw - 18, W - R - tw - 14), by = Math.max(T + 2, y - 30);
+      g.fillStyle = lp.a ? '#dc2626' : '#1e3a8a'; g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw + 14, 22, 11) : g.rect(bx, by, tw + 14, 22); g.fill();
+      g.fillStyle = '#fff'; g.fillText(txt, bx + 7, by + 16);
+    }
+  }
+  const ro = new ResizeObserver(drawChart); ro.observe($('chart').parentNode);
+
+  /* ---------- render (T7 display_task logic + visuals) ---------- */
   function render() {
     const blink = Math.floor(now / 1000) % 2 === 1;
     oClear();
@@ -648,19 +844,29 @@
     }
     oFlush();
     $('ledL').classList.toggle('on', S.light); $('ledF').classList.toggle('on', S.fan);
-    $('buz').classList.toggle('on', S.beepPhase); tone(S.beepPhase);
+    $('gBuz').classList.toggle('on', S.alarmActive && S.alarmEn && !S.muted);
+    $('wBuz').classList.toggle('act', S.beepPhase);
+    tone(S.beepPhase);
+    const router = $('inRouter').checked;
+    $('gRouter').classList.toggle('on', router && S.wifi); $('gRouter').classList.toggle('off', !router);
+    $('gCloud').classList.toggle('on', S.cloud);
+    $('lnkWifi').classList.toggle('on', S.wifi); $('lnkCloud').classList.toggle('on', S.cloud);
+    $('dhtTxt').textContent = $('inDht').checked ? `${(+$('inT').value).toFixed(1)}°C · ${$('inH').value}%` : 'no signal!';
+    $('stage').classList.toggle('alarm', S.alarmActive && !S.ota);
+    $('stageMsg').textContent = S.muted ? '⚠ ALARM (muted)' : '⚠ ' + S.status;
     const bits = { WIFI_UP: S.wifi, CLOUD_UP: S.cloud, PROVISIONING: S.prov, OTA_ACTIVE: S.ota, ALARM: S.alarmActive };
     for (const b of BITS) $('bt' + b).classList.toggle('on', bits[b]);
+    $('hpWifi').className = 'hp ' + (S.wifi ? 'on' : S.prov ? '' : 'bad'); $('hpWifi').textContent = S.prov ? 'Wi-Fi: setup' : S.wifi ? 'Wi-Fi ✓' : 'Wi-Fi ✗';
+    $('hpCloud').className = 'hp ' + (S.cloud ? 'on' : ''); $('hpCloud').textContent = S.cloud ? 'Cloud ✓' : 'Cloud …';
+    $('hpAlarm').className = 'hp ' + (S.alarmActive ? 'bad' : 'on'); $('hpAlarm').textContent = S.alarmActive ? 'ALARM' : 'Normal';
     $('verTag').textContent = 'fw ' + P.ver;
     $('otaBar').style.width = (S.ota ? S.otaPct : 0) + '%';
     $('bOta').disabled = !S.cloud || S.ota || P.ver !== '1.0.0';
-    $('bOta').textContent = P.ver !== '1.0.0' ? 'OTA done (running v1.1.0)' : 'Start OTA → v1.1.0';
-    // phone
+    $('bOta').textContent = P.ver !== '1.0.0' ? '✓ OTA done (v1.1.0)' : S.ota ? `Updating… ${S.otaPct}%` : '⬆ Start OTA → v1.1.0';
     const on = S.cloud;
     $('onl').textContent = on ? 'Online' : 'Offline'; $('onl').className = 'pill ' + (on ? 'onl' : 'off');
     $('provCard').hidden = !S.prov;
     for (const id of ['aTL', 'aHL', 'aL', 'aF', 'aA', 'bVoice']) $(id).disabled = !on;
-    $('bVoice').classList.toggle('dis', !on);
     if (on) {
       $('aL').checked = S.light; $('aF').checked = S.fan; $('aA').checked = S.alarmEn;
       if (document.activeElement !== $('aTL')) $('aTL').value = P.tl;
@@ -668,12 +874,13 @@
     }
     $('aT').textContent = app.t == null ? '--.-' : app.t.toFixed(1);
     $('aH').textContent = app.h == null ? '--' : app.h.toFixed(0);
-    $('aS').textContent = app.s || '—';
+    $('aS').textContent = app.s || '—'; $('aS').className = /HIGH|FAULT/.test(app.s || '') ? 'bad' : '';
     $('aAge').textContent = app.at == null ? 'no data yet' : `updated ${Math.round((now - app.at) / 1000)} s ago${on ? '' : ' · device offline'}`;
     $('oTL').textContent = (+$('aTL').value).toFixed(1); $('oHL').textContent = $('aHL').value;
+    const d = new Date(); $('clock').textContent = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
   }
 
-  /* ---------------- main loop ---------------- */
+  /* ---------- main loop ---------- */
   setInterval(() => {
     const end = now + 100 * speed;
     for (;;) {
@@ -684,7 +891,7 @@
     now = end; render();
   }, 100);
 
-  /* ---------------- input wiring ---------------- */
+  /* ---------- input wiring ---------- */
   $('inT').oninput = () => { $('oT').textContent = (+$('inT').value).toFixed(1); };
   $('inH').oninput = () => { $('oH').textContent = $('inH').value; };
   $('inDht').onchange = e => log('U', `DHT11 SIG wire ${e.target.checked ? 'reconnected' : 'unplugged'}`);
@@ -692,27 +899,29 @@
     log('U', `Router turned ${e.target.checked ? 'ON' : 'OFF'}`);
     if (!e.target.checked) { if (S.wifi) wifiLost(200); else { cancel('conn'); S.connecting = false; } }
   };
-  $('bPower').onclick = () => { log('U', 'USB unplugged ... power restored'); S.booting = true; S.wifi = S.cloud = false; timers = []; at(1000, boot, 'boot'); };
+  $('bPower').onclick = () => { log('U', 'USB unplugged ... power restored'); S.booting = true; S.wifi = S.cloud = false; S.alarmActive = false; timers = []; at(1000, boot, 'boot'); };
   $('bD6').onclick = () => {
-    log('U', 'D6 button: single click'); pulse('T6');
+    log('U', 'D6 button: single click'); wire('wD6'); netPulse();
     if (S.prov) log('W', '[T6 NET] Button: still provisioning - finish setup in the app (hold 3 s to restart provisioning)');
     else if (S.wifi) { log('W', '[T6 NET] Button: manual re-handshake -> disconnect & reconnect Wi-Fi + MQTT'); wifiLost(8); }
     else { log('W', '[T6 NET] Button: immediate reconnect attempt'); S.backoff = 5000; }
   };
   $('bD6h').onclick = () => {
-    log('U', 'D6 button: held 3 s'); log('W', 'Wi-Fi credentials erased - will re-provision after reboot');
-    P.provisioned = false; S.booting = true; timers = []; at(1500, boot, 'boot');
+    log('U', 'D6 button: held 3 s'); wire('wD6', 1500); log('W', 'Wi-Fi credentials erased - will re-provision after reboot');
+    P.provisioned = false; S.booting = true; S.wifi = S.cloud = false; S.alarmActive = false; timers = []; at(1500, boot, 'boot');
   };
   $('bBoot').onclick = () => { log('U', 'BOOT button: single click'); ctrl('mute', true, 'btn'); };
   $('bBoot2').onclick = () => { log('U', 'BOOT button: double click'); ctrl('light', !S.light, 'btn'); };
+  $('svgD6').onclick = () => $('bD6').click();
+  $('svgBoot').onclick = () => $('bBoot').click();
   $('bOta').onclick = startOta;
   $('bProv').onclick = () => {
     log('U', 'App: scanned QR, sent Wi-Fi credentials over BLE');
-    if (!$('inRouter').checked) { pulse('T6'); log('W', '[T6 NET] Provisioning failed/timeout - press the Wi-Fi button to retry or hold 3 s to reset'); return; }
+    if (!$('inRouter').checked) { netPulse(); log('W', '[T6 NET] Provisioning failed/timeout - press the Wi-Fi button to retry or hold 3 s to reset'); return; }
     log('I', 'RainMaker claiming successful'); P.provisioned = true; S.prov = false; S.status = 'Starting';
     at(4500, () => log('I', 'Node linked to your RainMaker account'), 'map');
   };
-  const viaCloud = (fn) => { if (S.cloud) at(300, fn, 'c'); };
+  const viaCloud = fn => { if (S.cloud) at(300, fn, 'c'); };
   $('aL').onchange = e => { const v = e.target.checked; log('U', `App: Light ${v ? 'ON' : 'OFF'}`); viaCloud(() => ctrl('light', v, 'cloud')); };
   $('aF').onchange = e => { const v = e.target.checked; log('U', `App: Fan ${v ? 'ON' : 'OFF'}`); viaCloud(() => ctrl('fan', v, 'cloud')); };
   $('aA').onchange = e => { const v = e.target.checked; log('U', `App: Alarm ${v ? 'ON' : 'OFF'}`); viaCloud(() => ctrl('alarm', v, 'cloud')); };
@@ -720,17 +929,22 @@
   $('aHL').onchange = e => { const v = +e.target.value; log('U', `App: Humidity Limit slider -> ${v}`); viaCloud(() => ctrl('hl', v, 'cloud')); };
   $('bVoice').onclick = () => { log('U', 'Google Assistant -> RainMaker cloud -> node'); viaCloud(() => ctrl('fan', true, 'cloud')); };
   $('spd').onchange = e => { speed = +e.target.value; };
-  $('snd').onchange = e => { if (e.target.checked) { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } else tone(false); };
+  $('snd').onchange = e => { if (e.target.checked) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (err) { e.target.checked = false; } } else tone(false); };
   $('bClr').onclick = () => { logEl.textContent = ''; lines = 0; };
   function reset() {
-    now = 0; P = freshPersistent(); app = { t: null, h: null, s: null, at: null };
+    now = 0; P = freshPersistent(); app = { t: null, h: null, s: null, at: null }; hist = [];
     $('aTL').value = 35; $('aHL').value = 85; $('notes').innerHTML = '<small>None yet</small>';
-    logEl.textContent = ''; lines = 0; S = freshState(); boot();
+    logEl.textContent = ''; lines = 0; S = freshState(); boot(); drawChart();
   }
   $('bReset').onclick = reset;
   reset();
-})();
+}
 </script>
+
+
+
+
+
 
 
 <section id="results">
