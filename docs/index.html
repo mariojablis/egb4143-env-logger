@@ -304,56 +304,35 @@
 </section>
 
 <section id="sim">
-  <h2>11. Interactive simulation</h2>
-  <p>This simulation runs the same decision logic as <code>main.c</code>. Move a slider, flip a switch or press a button, and watch the board, the RTOS tasks, the phone and the serial monitor react.</p>
-
-  <div class="simhead">
-    <div>
-      <div class="sh-t">Live digital twin</div>
-      <div class="sh-s">XIAO ESP32-C3 · DHT11 · OLED · RainMaker</div>
+  <div class="simwrap">
+    <div class="simtop">
+      <div><h2 class="simh">11. Interactive simulation</h2><span class="simsub">Live digital twin running the same logic as <code>main.c</code></span></div>
+      <div class="sh-p"><span id="hpWifi" class="hp">Wi-Fi</span><span id="hpCloud" class="hp">Cloud</span><span id="hpAlarm" class="hp">Alarm</span><span id="verTag" class="hp on">fw 1.0.0</span></div>
     </div>
-    <div class="sh-p">
-      <span id="hpWifi" class="hp">Wi-Fi</span><span id="hpCloud" class="hp">Cloud</span>
-      <span id="hpAlarm" class="hp">Alarm</span><span id="verTag" class="hp on">fw 1.0.0</span>
+    <div class="bar2">
+      <div class="grp"><span class="lbl">Temp</span><input type="range" id="inT" min="15" max="50" step="0.5" value="28" title="Temperature the DHT11 measures"><b class="val"><output id="oT">28.0</output>°C</b></div>
+      <div class="grp"><span class="lbl">Humidity</span><input type="range" id="inH" min="20" max="95" step="1" value="65" title="Humidity the DHT11 measures"><b class="val"><output id="oH">65</output>%</b></div>
+      <label class="grp tg" title="Untick to simulate a loose sensor wire"><input type="checkbox" id="inDht" checked>Sensor</label>
+      <label class="grp tg" title="Untick to simulate a router outage"><input type="checkbox" id="inRouter" checked>Router</label>
+      <span class="sep"></span>
+      <button id="bD6" title="Force a Wi-Fi + cloud reconnect">D6 click</button>
+      <button id="bD6h" title="Erase Wi-Fi and start setup again">D6 hold 3 s</button>
+      <button id="bBoot" title="Mute the alarm buzzer">BOOT</button>
+      <button id="bBoot2" title="Toggle the Light LED">BOOT ×2</button>
+      <button id="bPower" title="Unplug and re-plug the USB cable">Power cut</button>
+      <span class="sep"></span>
+      <div class="grp otag"><button id="bOta" class="pri" title="Push firmware v1.1.0 from the RainMaker dashboard">Start OTA → v1.1.0</button><div class="bar"><div id="otaBar"></div></div></div>
+      <span class="sep"></span>
+      <label class="grp">Speed <select id="spd"><option value="1">×1</option><option value="3">×3</option><option value="10" selected>×10</option></select></label>
+      <label class="grp tg"><input type="checkbox" id="snd">Sound</label>
+      <button id="bReset" class="ghost">Reset</button>
+      <span class="sep"></span>
+      <span class="lbl">Scenarios</span>
+      <span class="scen2"><button data-sc="hot">Overheat</button><button data-sc="cool">Cool down</button><button data-sc="humid">Humid</button>
+      <button data-sc="outage">Router off</button><button data-sc="restore">Router on</button><button data-sc="fault">Sensor fault</button></span>
     </div>
-  </div>
-
-  <div class="sim">
-    <!-- ============ CONTROLS ============ -->
-    <div class="simcol ctl">
-      <h4>Environment (DHT11)</h4>
-      <label class="rng">Temperature <b><output id="oT">28.0</output> °C</b>
-        <input type="range" id="inT" min="15" max="50" step="0.5" value="28"></label>
-      <label class="rng">Humidity <b><output id="oH">65</output> %</b>
-        <input type="range" id="inH" min="20" max="95" step="1" value="65"></label>
-      <label class="tg"><input type="checkbox" id="inDht" checked> DHT11 wire connected</label>
-
-      <h4>Network &amp; power</h4>
-      <label class="tg"><input type="checkbox" id="inRouter" checked> Router / hotspot ON</label>
-      <button id="bPower">Power cut (unplug + replug)</button>
-
-      <h4>Buttons on the board</h4>
-      <div class="btn2">
-        <button id="bD6">D6 click</button><button id="bD6h">D6 hold 3 s</button>
-        <button id="bBoot">BOOT click</button><button id="bBoot2">BOOT ×2</button>
-      </div>
-      <p class="hint">D6: reconnect / Wi-Fi reset · BOOT: mute / toggle Light</p>
-
-      <h4>RainMaker dashboard</h4>
-      <button id="bOta" class="pri">Start OTA → v1.1.0</button>
-      <div class="bar"><div id="otaBar"></div></div>
-
-      <h4>Simulation</h4>
-      <div class="row">
-        <label>Speed <select id="spd"><option value="1">×1</option><option value="3">×3</option><option value="10" selected>×10</option></select></label>
-        <label class="tg"><input type="checkbox" id="snd"> Sound</label>
-      </div>
-      <button id="bReset" class="ghost">Reset simulation</button>
-    </div>
-
-    <div class="center">
-    <!-- ============ BOARD STAGE ============ -->
-    <div id="stage" class="stage">
+    <div class="simgrid">
+      <div id="stage" class="stage">
       <svg viewBox="0 0 640 400" role="img" aria-label="Animated drawing of the prototype board">
         <defs>
           <pattern id="holes" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.7" fill="#cbd5e1"/></pattern>
@@ -428,16 +407,27 @@
       </svg>
       <div id="stageMsg" class="stagemsg"></div>
     </div>
-
-    <div class="simcol">
-      <div class="ch-h"><b>Live readings</b>
-        <span class="lg"><i style="background:#60a5fa"></i>Temperature <i style="background:#06b6d4"></i>Humidity <i class="dash"></i>Temp limit</span></div>
-      <div class="chartbox"><canvas id="chart"></canvas></div>
-    </div>
-    </div>
-
-    <!-- ============ PHONE ============ -->
-    <div class="phone">
+      <div class="simcol chartc">
+        <div class="ch-h"><b>Live readings</b><span class="lg"><i style="background:#60a5fa"></i>Temp <i style="background:#06b6d4"></i>Humidity <i class="dash"></i>Limit</span></div>
+        <div class="chartbox"><canvas id="chart"></canvas></div>
+      </div>
+      <div class="simcol tabs">
+        <div class="tabbar"><button class="tab on" data-p="pFlow">RTOS data flow</button><button class="tab" data-p="pLog">Serial monitor</button><button class="tab" data-p="pTry">Things to try</button>
+          <div class="bits" id="bits"></div><button id="bClr" class="sm">Clear log</button></div>
+        <div id="pFlow" class="tabpane on"><svg id="flow" viewBox="0 0 600 276" role="img" aria-label="Animated RTOS task and queue diagram">
+<g class="fl"><path id="fTmr" d="M108 26 H152"/><path id="fT1T2" d="M264 26 H322"/><path id="fT1T3" d="M264 32 C294 32 292 80 322 80"/><path id="fT1T7" d="M264 38 C290 38 296 140 322 140"/><path id="fT2C" d="M434 26 H488"/><path id="fT3P" d="M434 80 H488"/><path id="fT7o" d="M434 140 H488"/><path id="fApp" d="M108 140 H152"/><path id="fT4o" d="M264 146 C380 206 452 180 488 152"/><path id="fNet" d="M108 196 H152"/><path id="fT6R" d="M264 196 H488"/><path id="fOta" d="M108 250 H152"/><path id="fT5F" d="M264 250 H488"/></g>
+<g class="ql"><text x="130" y="18" text-anchor="middle">sem</text><text x="293" y="18" text-anchor="middle">q_cloud</text><text x="286" y="68" text-anchor="end">q_alert</text><text x="290" y="112" text-anchor="end">notify</text><text x="130" y="132" text-anchor="middle">q_ctrl</text><text x="130" y="188" text-anchor="middle">q_net</text><text x="130" y="242" text-anchor="middle">q_ota</text></g>
+<g class="nd src"><rect x="4" y="8" width="104" height="36" rx="9"/><text x="56.0" y="31">3 s timer</text></g><g class="nd src"><rect x="4" y="122" width="104" height="36" rx="9"/><text x="56.0" y="145">App / Voice</text></g><g class="nd src"><rect x="4" y="178" width="104" height="36" rx="9"/><text x="56.0" y="201">Wi-Fi events</text></g><g class="nd src"><rect x="4" y="232" width="104" height="36" rx="9"/><text x="56.0" y="255">OTA job</text></g><g id="tkT1" class="nd "><rect x="152" y="8" width="112" height="36" rx="9"/><text x="208.0" y="31">T1 Sensor</text></g><g id="tkT4" class="nd "><rect x="152" y="122" width="112" height="36" rx="9"/><text x="208.0" y="145">T4 Control</text></g><g id="tkT6" class="nd "><rect x="152" y="178" width="112" height="36" rx="9"/><text x="208.0" y="201">T6 Conn</text></g><g id="tkT5" class="nd "><rect x="152" y="232" width="112" height="36" rx="9"/><text x="208.0" y="255">T5 OTA</text></g><g id="tkT2" class="nd "><rect x="322" y="8" width="112" height="36" rx="9"/><text x="378.0" y="31">T2 Cloud</text></g><g id="tkT3" class="nd "><rect x="322" y="62" width="112" height="36" rx="9"/><text x="378.0" y="85">T3 Alert</text></g><g id="tkT7" class="nd "><rect x="322" y="122" width="112" height="36" rx="9"/><text x="378.0" y="145">T7 Display</text></g><g class="nd snk"><rect x="488" y="8" width="108" height="36" rx="9"/><text x="542.0" y="31">Cloud</text></g><g class="nd snk"><rect x="488" y="62" width="108" height="36" rx="9"/><text x="542.0" y="85">Phone</text></g><g class="nd snk"><rect x="488" y="122" width="108" height="36" rx="9"/><text x="542.0" y="145">OLED · LEDs</text></g><g class="nd snk"><rect x="488" y="178" width="108" height="36" rx="9"/><text x="542.0" y="201">Wi-Fi radio</text></g><g class="nd snk"><rect x="488" y="232" width="108" height="36" rx="9"/><text x="542.0" y="255">OTA flash</text></g>
+</svg></div>
+        <div id="pLog" class="tabpane"><pre id="log"></pre></div>
+        <div id="pTry" class="tabpane tries"><ol>
+    <li>Drag <b>Temperature</b> above 35 °C. The board glows red, the buzzer rings, the chart shades red and a notification drops down on the phone. Click <b>BOOT</b> (on the drawing or the button) to mute.</li>
+    <li>Switch the <b>router OFF</b>, then cross a limit. Sensing and the alarm keep running, the alert is queued, and T6 retries 5 → 10 → 20 → 60 s. Switch it ON to see the queued alert arrive.</li>
+    <li>Toggle <b>Light</b> or <b>Fan</b> on the phone. Watch the message travel through <code>q_ctrl</code> to T4 and the LED light up.</li>
+    <li>Click <b>Start OTA</b>, then cut the router halfway. The update fails safely. Run it again to reach v1.1.0, which reads 0.5 °C lower.</li>
+  </ol></div>
+      </div>
+      <div class="phone">
       <div class="notch"></div>
       <div class="pstat"><span id="clock">14:00</span><span>5G</span></div>
       <div id="banner" class="banner"><b>ESP RainMaker</b><span id="bannerTxt"></span></div>
@@ -465,33 +455,8 @@
       <div class="ct" style="margin:10px 2px 4px">Notifications</div>
       <div id="notes" class="notes"><small>None yet</small></div>
     </div>
-  </div>
-
-  <div class="sim2">
-    <div class="simcol">
-      <div class="ch-h"><b>FreeRTOS data flow</b><span class="lg">dots = messages through queues</span></div>
-      <svg id="flow" viewBox="0 0 600 276" role="img" aria-label="Animated RTOS task and queue diagram">
-<g class="fl"><path id="fTmr" d="M108 26 H152"/><path id="fT1T2" d="M264 26 H322"/><path id="fT1T3" d="M264 32 C294 32 292 80 322 80"/><path id="fT1T7" d="M264 38 C290 38 296 140 322 140"/><path id="fT2C" d="M434 26 H488"/><path id="fT3P" d="M434 80 H488"/><path id="fT7o" d="M434 140 H488"/><path id="fApp" d="M108 140 H152"/><path id="fT4o" d="M264 146 C380 206 452 180 488 152"/><path id="fNet" d="M108 196 H152"/><path id="fT6R" d="M264 196 H488"/><path id="fOta" d="M108 250 H152"/><path id="fT5F" d="M264 250 H488"/></g>
-<g class="ql"><text x="130" y="18" text-anchor="middle">sem</text><text x="293" y="18" text-anchor="middle">q_cloud</text><text x="286" y="68" text-anchor="end">q_alert</text><text x="290" y="112" text-anchor="end">notify</text><text x="130" y="132" text-anchor="middle">q_ctrl</text><text x="130" y="188" text-anchor="middle">q_net</text><text x="130" y="242" text-anchor="middle">q_ota</text></g>
-<g class="nd src"><rect x="4" y="8" width="104" height="36" rx="9"/><text x="56.0" y="31">3 s timer</text></g><g class="nd src"><rect x="4" y="122" width="104" height="36" rx="9"/><text x="56.0" y="145">App / Voice</text></g><g class="nd src"><rect x="4" y="178" width="104" height="36" rx="9"/><text x="56.0" y="201">Wi-Fi events</text></g><g class="nd src"><rect x="4" y="232" width="104" height="36" rx="9"/><text x="56.0" y="255">OTA job</text></g><g id="tkT1" class="nd "><rect x="152" y="8" width="112" height="36" rx="9"/><text x="208.0" y="31">T1 Sensor</text></g><g id="tkT4" class="nd "><rect x="152" y="122" width="112" height="36" rx="9"/><text x="208.0" y="145">T4 Control</text></g><g id="tkT6" class="nd "><rect x="152" y="178" width="112" height="36" rx="9"/><text x="208.0" y="201">T6 Conn</text></g><g id="tkT5" class="nd "><rect x="152" y="232" width="112" height="36" rx="9"/><text x="208.0" y="255">T5 OTA</text></g><g id="tkT2" class="nd "><rect x="322" y="8" width="112" height="36" rx="9"/><text x="378.0" y="31">T2 Cloud</text></g><g id="tkT3" class="nd "><rect x="322" y="62" width="112" height="36" rx="9"/><text x="378.0" y="85">T3 Alert</text></g><g id="tkT7" class="nd "><rect x="322" y="122" width="112" height="36" rx="9"/><text x="378.0" y="145">T7 Display</text></g><g class="nd snk"><rect x="488" y="8" width="108" height="36" rx="9"/><text x="542.0" y="31">Cloud</text></g><g class="nd snk"><rect x="488" y="62" width="108" height="36" rx="9"/><text x="542.0" y="85">Phone</text></g><g class="nd snk"><rect x="488" y="122" width="108" height="36" rx="9"/><text x="542.0" y="145">OLED · LEDs</text></g><g class="nd snk"><rect x="488" y="178" width="108" height="36" rx="9"/><text x="542.0" y="201">Wi-Fi radio</text></g><g class="nd snk"><rect x="488" y="232" width="108" height="36" rx="9"/><text x="542.0" y="255">OTA flash</text></g>
-</svg>
-      <div class="bits" id="bits"></div>
     </div>
-    <div class="mon">
-    <div class="monbar">Serial monitor (USB) <button id="bClr" class="sm">Clear</button></div>
-    <pre id="log"></pre>
   </div>
-  </div>
-
-
-
-  <h3>Things to try</h3>
-  <ol>
-    <li>Drag <b>Temperature</b> above 35 °C. The board glows red, the buzzer rings, the chart shades red and a notification drops down on the phone. Click <b>BOOT</b> (on the drawing or the button) to mute.</li>
-    <li>Switch the <b>router OFF</b>, then cross a limit. Sensing and the alarm keep running, the alert is queued, and T6 retries 5 → 10 → 20 → 60 s. Switch it ON to see the queued alert arrive.</li>
-    <li>Toggle <b>Light</b> or <b>Fan</b> on the phone. Watch the message travel through <code>q_ctrl</code> to T4 and the LED light up.</li>
-    <li>Click <b>Start OTA</b>, then cut the router halfway. The update fails safely. Run it again to reach v1.1.0, which reads 0.5 °C lower.</li>
-  </ol>
 </section>
 
 <style>
@@ -983,7 +948,22 @@
     $('aTL').value = 35; $('aHL').value = 85; $('notes').innerHTML = '<small>None yet</small>';
     logEl.textContent = ''; lines = 0; S = freshState(); boot(); drawChart();
   }
+  document.querySelectorAll('.scen2 button').forEach(b => b.onclick = () => {
+    const sc = b.dataset.sc, setR = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('input')); };
+    if (sc === 'hot') { setR('inT', 40); log('U', 'Scenario: overheat to 40 °C'); }
+    if (sc === 'cool') { setR('inT', 28); setR('inH', 65); log('U', 'Scenario: cool down to 28 °C, 65 %'); }
+    if (sc === 'humid') { setR('inH', 90); log('U', 'Scenario: humid room 90 %'); }
+    if (sc === 'outage' && $('inRouter').checked) $('inRouter').click();
+    if (sc === 'restore' && !$('inRouter').checked) $('inRouter').click();
+    if (sc === 'fault') $('inDht').click();
+  });
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    document.querySelectorAll('.tabpane').forEach(p => p.classList.toggle('on', p.id === t.dataset.p));
+    if (t.dataset.p === 'pLog') logEl.scrollTop = logEl.scrollHeight;
+  });
   $('bReset').onclick = reset;
+
   reset();
 }
 </script>
@@ -1049,6 +1029,7 @@
     secs.forEach(x => x.classList.toggle('active', x.id === id));
     links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
     hero.style.display = id === ids[0] ? '' : 'none';
+    document.body.classList.toggle('simpage', id === 'sim');
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
     window.dispatchEvent(new Event('resize'));
   }
@@ -1192,6 +1173,131 @@
   footer { border-top:1px solid rgba(255,255,255,.06); background:rgba(2,6,23,.4); }
   ::selection { background:#2563eb; color:#fff; }
   ::-webkit-scrollbar { width:10px; height:10px; } ::-webkit-scrollbar-thumb { background:rgba(148,163,184,.25); border-radius:10px; } ::-webkit-scrollbar-track { background:transparent; }
+</style>
+<style id="layout-wide">
+  main { max-width:1680px; padding:26px 44px 80px; }
+  main p, main ol, main ul { max-width:1100px; }
+  .sim { grid-template-columns:minmax(0,1fr) 340px !important; grid-template-areas:none !important; align-items:start; }
+  .sim .center { position:static !important; grid-area:auto !important; }
+  .sim .phone { grid-area:auto !important; }
+  .toolbar { display:grid; grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr)); gap:14px; margin:0 0 12px; }
+  .tb { background:rgba(15,23,42,.55); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:14px 16px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  .tb.wide { display:grid; grid-template-columns:1fr 1fr; column-gap:18px; align-content:start; }
+  .tb.wide .tb-t, .tb.wide .tg { grid-column:1 / -1; }
+  .tb-t { font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#7dd3fc; margin-bottom:6px; }
+  .tb-t.sp { margin-top:12px; }
+  .tb button, .scen button { display:block; width:100%; margin:5px 0; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:#e2e8f0; font:inherit; font-size:.95rem; cursor:pointer; transition:all .15s; }
+  .tb button:hover:not(:disabled), .scen button:hover { background:rgba(59,130,246,.25); border-color:#3b82f6; transform:translateY(-1px); }
+  .tb button:disabled { opacity:.45; cursor:not-allowed; }
+  .tb button.pri { background:linear-gradient(90deg,#2563eb,#0891b2); border:none; color:#fff; font-weight:600; }
+  .tb .btn2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .tb .btn2 button { margin:0; }
+  .tb .rng { display:block; margin:6px 0; } .tb .rng input { width:100%; accent-color:#3b82f6; height:22px; }
+  .tb .rng b { color:#93c5fd; } .tb .hint { color:#64748b; font-size:.85rem; margin:6px 0 0; }
+  .tb .tg { display:flex; align-items:center; gap:8px; margin:6px 0; cursor:pointer; } .tb .tg input { width:18px; height:18px; accent-color:#3b82f6; }
+  .tb .row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .tb select { background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:4px 8px; font:inherit; }
+  .tb .bar { height:8px; background:#1e293b; border-radius:4px; overflow:hidden; margin-top:4px; } .tb .bar div { height:100%; width:0; background:linear-gradient(90deg,#2563eb,#22d3ee); transition:width .25s; }
+  .scen { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 16px; padding:10px 14px; border-radius:16px; background:rgba(37,99,235,.10); border:1px solid rgba(96,165,250,.22); }
+  .scen span { font-weight:700; color:#bae6fd; margin-right:6px; font-size:.95rem; }
+  .scen button { width:auto; margin:0; padding:8px 16px; border-radius:999px; font-size:.9rem; }
+  .mon.full { margin-top:16px; } .mon.full #log { height:240px; }
+  .sim2 { align-items:stretch !important; }
+  @media (max-width:1300px) { .toolbar { grid-template-columns:repeat(2,minmax(0,1fr)); } .sim { grid-template-columns:minmax(0,1fr) 300px !important; } }
+  @media (max-width:900px) { main { padding:18px 16px 60px; } .toolbar, .tb.wide { grid-template-columns:1fr; } .sim, .sim2 { grid-template-columns:1fr !important; } .phone { max-width:420px; width:100%; justify-self:center; } }
+</style>
+
+<style id="layout-3col">
+  .sim { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 320px !important; gap:16px; align-items:start; }
+  .sim .center { display:block; }
+  .right { display:flex; flex-direction:column; gap:16px; }
+  .right .chartbox { height:250px; flex:none; }
+  .right .simcol { display:block; }
+  @media (max-width:1500px) {
+    .sim { grid-template-columns:minmax(0,1fr) 320px !important; }
+    .sim { grid-template-rows:auto 1fr; } .sim .center { grid-area:1 / 1 / 2 / 2 !important; } .sim .right { grid-area:2 / 1 / 3 / 2 !important; display:flex; flex-direction:column; } .sim .phone { grid-area:1 / 2 / 3 / 3 !important; }
+  }
+  @media (max-width:900px) { .sim, .right { grid-template-columns:1fr !important; } .sim .right, .sim .center, .sim .phone { grid-area:auto !important; } }
+</style>
+<style id="fit-169">
+  /* ===== Simulation page sized to one 16:9 laptop screen ===== */
+  #sim .simwrap { display:flex; flex-direction:column; gap:8px; }
+  body.simpage main { max-width:none; padding:10px 16px 30px; }
+  body.simpage #sim { padding-top:0; }
+  body.simpage #sim .simwrap { height:calc(100vh - 20px); min-height:540px; }
+  .simtop { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 16px; border-radius:16px; background:linear-gradient(120deg,rgba(37,99,235,.85),rgba(8,145,178,.8)); border:1px solid rgba(255,255,255,.12); box-shadow:0 12px 30px rgba(37,99,235,.25); }
+  .simtop .simh { margin:0; font-size:1.3rem; background:none; -webkit-background-clip:initial; background-clip:initial; color:#fff; }
+  .simtop .simh::after { display:none; }
+  .simtop .simsub { color:#dbeafe; font-size:.85rem; } .simtop code { background:rgba(255,255,255,.15); color:#fff; border:none; }
+  .simtop .hp { padding:3px 12px; font-size:.82rem; }
+  .bar2 { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding:7px 12px; border-radius:14px; background:rgba(15,23,42,.6); border:1px solid rgba(255,255,255,.08); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); font-size:.9rem; }
+  .bar2 .grp { display:flex; align-items:center; gap:7px; color:#cbd5e1; }
+  .bar2 .lbl { font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#7dd3fc; }
+  .bar2 input[type=range] { width:clamp(90px,8vw,150px); accent-color:#3b82f6; }
+  .bar2 .val { color:#93c5fd; min-width:52px; } .bar2 .tg input { width:16px; height:16px; accent-color:#3b82f6; }
+  .bar2 button, .scen button { width:auto; margin:0; padding:6px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:#e2e8f0; font:inherit; font-size:.85rem; cursor:pointer; transition:all .15s; }
+  .bar2 button:hover:not(:disabled), .scen button:hover { background:rgba(59,130,246,.25); border-color:#3b82f6; }
+  .bar2 button:disabled { opacity:.45; cursor:not-allowed; }
+  .bar2 button.pri { background:linear-gradient(90deg,#2563eb,#0891b2); border:none; color:#fff; font-weight:600; }
+  .bar2 .otag { flex-direction:column; align-items:stretch; gap:3px; } .bar2 .bar { height:4px; background:#1e293b; border-radius:3px; overflow:hidden; } .bar2 .bar div { height:100%; width:0; background:linear-gradient(90deg,#2563eb,#22d3ee); }
+  .bar2 .sep { width:1px; height:26px; background:rgba(255,255,255,.1); }
+  .bar2 select { background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:3px 6px; font:inherit; font-size:.85rem; }
+  #sim .scen { margin:0; padding:6px 12px; gap:6px; border-radius:14px; }
+  #sim .scen span { font-size:.85rem; } #sim .scen button { padding:5px 14px; border-radius:999px; font-size:.82rem; }
+  .simgrid { flex:1; min-height:0; display:grid; gap:8px; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) clamp(230px,19vw,310px); grid-template-rows:minmax(0,1.2fr) minmax(0,1fr); }
+  .simgrid .stage { grid-area:1 / 1 / 2 / 2; display:flex; align-items:center; justify-content:center; padding:6px; min-height:0; }
+  .simgrid .stage svg { width:100%; height:100%; display:block; }
+  .simgrid .stagemsg { bottom:10px; right:12px; font-size:.85rem; padding:4px 12px; }
+  .simgrid .chartc { grid-area:1 / 2 / 2 / 3; display:flex; flex-direction:column; min-height:0; padding:10px 14px; }
+  .simgrid .chartc .chartbox { flex:1; min-height:0; height:auto; }
+  .simgrid .ch-h { font-size:.95rem; margin-bottom:2px; } .simgrid .lg { font-size:.78rem; }
+  .simgrid .tabs { grid-area:2 / 1 / 3 / 3; display:flex; flex-direction:column; min-height:0; padding:8px 12px; }
+  .tabbar { display:flex; align-items:center; gap:6px; margin-bottom:6px; }
+  .tab { padding:5px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.1); background:transparent; color:#94a3b8; font:inherit; font-size:.85rem; font-weight:600; cursor:pointer; }
+  .tab.on { background:linear-gradient(90deg,#2563eb,#0891b2); color:#fff; border-color:transparent; }
+  .tabbar .sm { margin-left:auto; }
+  .tabpane { display:none; flex:1; min-height:0; }
+  .tabpane.on { display:flex; flex-direction:column; }
+  #pFlow svg { flex:1; min-height:0; width:100%; height:100%; }
+  #pFlow .bits { margin-top:4px; }
+  #pLog #log { flex:1; height:auto !important; min-height:0; border-radius:10px; font-size:.82rem; }
+  .tries { overflow:auto; } .tries ol { margin:4px 0; font-size:.92rem; max-width:none; } .tries li { margin:4px 0; }
+  .simgrid .phone { grid-area:1 / 3 / 3 / 4; min-height:0; display:flex; flex-direction:column; padding:26px 10px 10px; border-width:8px; border-radius:34px; }
+  .simgrid .phone .phbar { font-size:.95rem; margin-bottom:4px; }
+  .simgrid .phone .card2 { padding:8px 11px; margin:5px 0; }
+  .simgrid .phone .room .big { font-size:1.5rem; }
+  .simgrid .phone .rng { margin:3px 0; font-size:.85rem; }
+  .simgrid .phone .st, .simgrid .phone .age { font-size:.82rem; }
+  .simgrid .phone .sw { font-size:.8rem; } .simgrid .phone .voice { padding:6px 8px !important; font-size:.8rem !important; margin:4px 0; }
+  .simgrid .phone .ct { font-size:.8rem; }
+  .simgrid .phone .notes { flex:1; min-height:0; max-height:none; overflow-y:auto; }
+  .simgrid .phone .nt { font-size:.8rem; padding:6px 9px; }
+  /* small or portrait screens: fall back to a scrolling stack */
+  @media (max-width: 1000px), (max-height: 560px) {
+    body.simpage #sim .simwrap { height:auto; }
+    .simgrid { display:flex; flex-direction:column; }
+    .simgrid .stage svg { height:auto; }
+    .simgrid .chartc .chartbox { height:240px; flex:none; }
+    .simgrid .tabs { min-height:340px; }
+    .simgrid .phone { max-width:420px; width:100%; align-self:center; }
+  }
+</style>
+<style id="fit-169-fix">
+  .simgrid .tabbar .tab, .simgrid .tabbar .sm { display:inline-block !important; width:auto !important; margin:0 !important; flex:none; padding:5px 14px !important; font-size:.85rem !important; border-radius:999px !important; }
+  .simgrid .tabbar .tab.on { background:linear-gradient(90deg,#2563eb,#0891b2) !important; color:#fff !important; border-color:transparent !important; }
+  .simgrid .tabbar .tab:not(.on) { background:transparent !important; color:#94a3b8 !important; }
+  .simgrid .tabbar .bits { margin:0 0 0 auto; gap:4px; flex-wrap:nowrap; }
+  .simgrid .tabbar .bt { font-size:.7rem; padding:2px 6px; }
+  .simgrid .tabbar .sm { margin-left:6px !important; padding:3px 10px !important; }
+  #pFlow svg { width:100% !important; height:100% !important; }
+  .simgrid { grid-template-rows:minmax(0,1.1fr) minmax(0,1fr); }
+  .simgrid .phone { overflow-y:auto; scrollbar-width:none; } .simgrid .phone::-webkit-scrollbar { display:none; }
+  .simgrid .phone .notes { min-height:90px; }
+  @media (max-width:1450px) { .simgrid .tabbar .bits { display:none; } }
+</style>
+<style id="fit-169-fix2">
+  .bar2 .scen2 { display:contents; }
+  .bar2 .scen2 button { border-radius:999px; background:rgba(37,99,235,.14); border-color:rgba(96,165,250,.3); }
+  @media (max-width:1450px) { .bar2 { gap:5px 8px; font-size:.82rem; } .bar2 button { padding:5px 9px; font-size:.8rem; } .bar2 input[type=range] { width:80px; } .bar2 .val { min-width:44px; } }
 </style>
 </body>
 </html>
