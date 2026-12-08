@@ -151,7 +151,7 @@
   </table>
   <div class="grid">
     <a href="img/schematic.png" target="_blank"><img src="img/schematic.png" alt="Circuit schematic" style="width:100%;display:block;border-radius:12px;background:#fff"></a>
-    <div class="ph">[ Insert photo of the prototype: docs/img/prototype.jpg ]</div>
+    <a class="shot" href="img/prototype.jpg" target="_blank"><img src="img/prototype.jpg" alt="[ Photo of the prototype: add docs/img/prototype.jpg ]" loading="lazy" style="width:100%;display:block;border-radius:12px" onerror="this.parentNode.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.alt}))"></a>
   </div>
 </section>
 
@@ -256,15 +256,15 @@
   <h2>5. Cloud integration (ESP RainMaker)</h2>
   <p>The node exposes four devices. <b>Room</b> (<code>esp.device.temperature-sensor</code>) holds Temperature, Humidity (time series), Status, and the writable, persisted sliders <i>Temp Limit</i> and <i>Humidity Limit</i>. <b>Light</b> is a lightbulb, <b>Fan</b> is a fan and <b>Alarm</b> is a switch. Provisioning uses BLE with a QR code and Security 2. Claiming is done by the phone app. Schedules, timezone and system services (reboot / Wi-Fi reset / factory reset from the app) are enabled.</p>
   <div class="grid">
-    <div class="ph">[ Screenshot: RainMaker app device list ]</div>
-    <div class="ph">[ Screenshot: Room device with temperature chart ]</div>
+    <a class="shot" href="img/app-devices.jpg" target="_blank"><img src="img/app-devices.jpg" alt="[ RainMaker app device list: add docs/img/app-devices.jpg ]" loading="lazy" style="width:100%;display:block;border-radius:12px" onerror="this.parentNode.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.alt}))"></a>
+    <a class="shot" href="img/app-chart.jpg" target="_blank"><img src="img/app-chart.jpg" alt="[ Room device with temperature chart: add docs/img/app-chart.jpg ]" loading="lazy" style="width:100%;display:block;border-radius:12px" onerror="this.parentNode.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.alt}))"></a>
   </div>
 </section>
 
 <section id="notify">
   <h2>6. Push notifications</h2>
   <p>T3 compares every sample with the current limits. When the temperature crosses the limit, it raises <code>"Warning! High Temperature Detected: 40.0°C"</code> through <code>esp_rmaker_raise_alert()</code>. The alarm clears only after the value drops 1 °C below the limit (3 % for humidity), so values hovering around the limit don't spam notifications. If the cloud is offline, the latest message is held and sent when MQTT reconnects. A reminder is sent every 5 minutes while the condition persists. A DHT11 fault (5 failed reads in a row) also triggers a notification.</p>
-  <div class="grid"><div class="ph">[ Screenshot: phone notification ]</div><div class="ph">[ Photo: OLED showing alarm line ]</div></div>
+  <div class="grid"><a class="shot" href="img/notification.jpg" target="_blank"><img src="img/notification.jpg" alt="[ Phone notification: add docs/img/notification.jpg ]" loading="lazy" style="width:100%;display:block;border-radius:12px" onerror="this.parentNode.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.alt}))"></a><a class="shot" href="img/oled-alarm.jpg" target="_blank"><img src="img/oled-alarm.jpg" alt="[ OLED showing alarm line: add docs/img/oled-alarm.jpg ]" loading="lazy" style="width:100%;display:block;border-radius:12px" onerror="this.parentNode.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.alt}))"></a></div>
 </section>
 
 <section id="voice">
@@ -282,13 +282,13 @@
 <section id="ota">
   <h2>8. OTA firmware updates</h2>
   <p>The flash holds two 1.875 MB OTA slots (<code>partitions.csv</code>). <code>esp_rmaker_ota_enable_default()</code> lets the dashboard push images. Bootloader rollback is enabled, so a new image that fails to come up is reverted automatically. Demo: v1.0.0 → v1.1.0 applies a new temperature calibration offset (<code>TEMP_CAL_OFFSET_C</code>), and the new version appears in the monitor and in the app's node details.</p>
-  <div class="grid"><div class="ph">[ Screenshot: RainMaker dashboard OTA job ]</div><div class="ph">[ Screenshot: monitor after OTA showing new version ]</div></div>
+  <div class="grid"><a class="shot" href="img/ota-job.jpg" target="_blank"><img src="img/ota-job.jpg" alt="[ RainMaker dashboard OTA job: add docs/img/ota-job.jpg ]" loading="lazy" style="width:100%;display:block;border-radius:12px" onerror="this.parentNode.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.alt}))"></a><a class="shot" href="img/ota-monitor.jpg" target="_blank"><img src="img/ota-monitor.jpg" alt="[ Monitor after OTA showing new version: add docs/img/ota-monitor.jpg ]" loading="lazy" style="width:100%;display:block;border-radius:12px" onerror="this.parentNode.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.alt}))"></a></div>
 </section>
 
 <section id="insights">
   <h2>9. Dashboard — ESP Insights</h2>
   <p>Insights runs over the RainMaker MQTT connection. It reports reboot reasons, crash backtraces, error/warning logs, heap and Wi-Fi metrics (RSSI, disconnects), and two custom metrics, <code>temp</code> and <code>hum</code>, registered with <code>esp_diag_metrics_register()</code>.</p>
-  <div class="grid"><div class="ph">[ Screenshot: Insights node overview ]</div><div class="ph">[ Screenshot: Insights metrics graph ]</div></div>
+  <div class="grid"><a class="shot" href="img/insights-overview.jpg" target="_blank"><img src="img/insights-overview.jpg" alt="[ Insights node overview: add docs/img/insights-overview.jpg ]" loading="lazy" style="width:100%;display:block;border-radius:12px" onerror="this.parentNode.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.alt}))"></a><a class="shot" href="img/insights-metrics.jpg" target="_blank"><img src="img/insights-metrics.jpg" alt="[ Insights metrics graph: add docs/img/insights-metrics.jpg ]" loading="lazy" style="width:100%;display:block;border-radius:12px" onerror="this.parentNode.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:this.alt}))"></a></div>
 </section>
 
 <section id="recovery">
