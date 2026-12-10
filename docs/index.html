@@ -999,13 +999,13 @@
     <li><b>Custom phone app without Android Studio:</b> the Flutter app is built in the cloud by GitHub Actions and published as an APK on GitHub Releases, then installed on the phone over USB.</li>
   </ul>
   <h3>12.3 Conclusion</h3>
-  <p>The Smart Environmental Data Logger reads temperature and humidity every 3 seconds, shows them on the OLED, reports them to ESP RainMaker, raises phone alerts with a buzzer alarm, accepts app and voice control, recovers from Wi-Fi and power loss, and updates over the air. Splitting the firmware into seven FreeRTOS tasks connected by queues, an event group and a mutex kept sensing and alarms responsive even while the network was down or an update was running. Future improvements include deep sleep for battery operation, more accurate sensors such as the SHT31, and push notifications in the custom app through Firebase.</p>
+  <p>[2–4 sentences: what works, what you learned about RTOS design, possible improvements such as a custom app via the RainMaker REST API, deep sleep, or more sensors.]</p>
 </section>
 
 <section id="video">
   <h2>13. Video demonstration</h2>
   <div class="video"><iframe src="https://www.youtube.com/embed/d0azx2ysD3c" title="Project demo video" allowfullscreen></iframe></div>
-  <p>Contents: hardware walkthrough → provisioning → live data → limit crossing + notification → voice commands → router-off / power-cut recovery → reset button → OTA → Insights dashboard.</p>
+  <p><b>Contents:</b> introduction and RTOS overview → T1 Sensor Reading (DHT11 every 3 s) → T2 Cloud Communication (RainMaker reports) → T3 Push Notification (limit crossing, buzzer and phone alert) → T4 Voice / Control (app, Alexa / Google, BOOT button) → T5 OTA Update (v1.0.0 → v1.1.0) → T6 Connectivity (router-off, power-cut recovery and reset button) → T7 Display (OLED) → ESP Insights dashboard → bonus custom Android app.</p>
 </section>
 </main>
 <footer>Mario Anak Jablis (22007680) · EGB 4143 Real-Time Embedded Systems · Universiti Teknologi PETRONAS · 2026</footer>
