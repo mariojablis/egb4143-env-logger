@@ -90,7 +90,8 @@
   <h1>Smart Environmental Data Logger</h1>
   <p>ESP32-C3 · ESP-IDF · FreeRTOS · ESP RainMaker · ESP Insights · Alexa / Google Assistant · OTA</p>
   <p>EGB 4143 Real-Time Embedded Systems, September 2026 · Universiti Teknologi PETRONAS</p>
-  <p><strong style="color:#fff">Mario Anak Jablis (22007680)</strong> · Instructor: Assoc Prof Ir. Dr. Mohd Zuki Yusoff</p>
+  <p><strong style="color:#fff">Mario Anak Jablis (22007680)</strong> · <strong style="color:#fff">Chang Choon Hou (22005599)</strong></p>
+  <p>Instructor: Assoc Prof Ir. Dr. Mohd Zuki Yusoff</p>
   <div class="stats">
     <div class="stat"><b>7</b><span>FreeRTOS tasks</span></div>
     <div class="stat"><b>3 s</b><span>DHT11 sample period</span></div>
@@ -102,8 +103,9 @@
 
 <section id="overview">
   <h2>1. Overview</h2>
-  <p>This project is an IoT environmental monitor for a room, lab or server cabinet. A <b>Seeed XIAO ESP32-C3</b> reads a <b>DHT11</b> temperature-humidity sensor every 3 seconds, shows the readings on a 0.91″ OLED, and publishes them to the <b>ESP RainMaker</b> cloud. When a limit (set from the phone) is exceeded, the device sounds a buzzer and sends a <b>push notification</b>. Lights and a fan output can be controlled from the app or by <b>Alexa / Google Assistant</b>. The firmware can be upgraded <b>over the air</b>, and device health is visible on the <b>ESP Insights</b> dashboard.</p>
-  <p>The firmware is written in C with ESP-IDF and structured as seven cooperating FreeRTOS tasks. A dedicated connectivity task handles Wi-Fi and cloud recovery after power or router outages without blocking sensing, alarms or local control.</p>
+  <p>For this project I built a small device that keeps track of the temperature and humidity in a room. It uses a Seeed XIAO ESP32-C3 board and a DHT11 sensor, which is read every 3 seconds. The readings show up on a small 0.91″ OLED screen and are also sent to ESP RainMaker, so I can check them from my phone.</p>
+  <p>I can set a temperature and humidity limit in the app. If the reading goes over the limit, a buzzer goes off and my phone gets a notification. The app, Alexa or Google Assistant can also switch two LEDs that stand in for a light and a fan. New firmware can be sent to the board over Wi-Fi, and ESP Insights shows how the device is running.</p>
+  <p>The code is written in C using ESP-IDF and is split into seven FreeRTOS tasks. One task only looks after the Wi-Fi connection, so if the router or power goes off, the sensor, screen and alarm keep working while it reconnects in the background.</p>
   <div>
     <span class="tag">ESP32-C3 RISC-V 160 MHz</span><span class="tag">7 FreeRTOS tasks</span><span class="tag">5 queues</span><span class="tag">Event group</span>
     <span class="tag">Mutex</span><span class="tag">Binary semaphore + SW timer</span><span class="tag">BLE provisioning</span><span class="tag">MQTT/TLS</span>
@@ -295,11 +297,11 @@
   <h2>10. Wi-Fi recovery and the reset / re-handshake button</h2>
   <table>
     <tr><th>Situation</th><th>Behaviour</th></tr>
-    <tr><td>Power restored</td><td>Boots and starts the network asynchronously. Sensing, OLED and alarms work immediately, and the node reconnects when the hotspot is available.</td></tr>
-    <tr><td>Router / hotspot lost</td><td>Disconnect event → T6. Auto-reconnect plus a backoff watchdog (5 → 10 → 20 → 40 → 60 s). MQTT reconnects, then T2 re-syncs values and T3 sends queued alerts.</td></tr>
-    <tr><td>Button click</td><td>Manual re-handshake: Wi-Fi disconnect → reconnect → MQTT handshake, or an immediate retry when offline.</td></tr>
-    <tr><td>Hold 3 s</td><td>Wi-Fi credentials erased → reboot → BLE provisioning (change hotspot).</td></tr>
-    <tr><td>Hold 10 s</td><td>Factory reset (unlinks the node from the user).</td></tr>
+    <tr><td>Power comes back</td><td>The board starts up and the sensor, screen and alarm work straight away. It connects to Wi-Fi on its own once the hotspot is available, without blocking anything else.</td></tr>
+    <tr><td>Router or hotspot turned off</td><td>The connection task notices the drop and keeps trying to reconnect. It waits a little longer between each try (5, 10, 20, 40, then every 60 seconds). When it is back online, the latest readings are sent and any alert that happened while offline goes out.</td></tr>
+    <tr><td>Press the Wi-Fi button once</td><td>Forces the board to drop and redo its Wi-Fi and cloud connection. If it is already offline, it tries again right away.</td></tr>
+    <tr><td>Hold the button for 3 seconds</td><td>Clears the saved Wi-Fi details and restarts, so the board can be set up on a different hotspot through the app.</td></tr>
+    <tr><td>Hold the button for 10 seconds</td><td>Factory reset. The board is removed from my RainMaker account and has to be added again.</td></tr>
   </table>
 </section>
 
@@ -993,13 +995,13 @@
     <li><b>Blocking network start after power loss:</b> asynchronous <code>app_network_start()</code> plus a separate connectivity task, so the application never waits for the hotspot.</li>
     <li><b>Notification spam near the limit:</b> hysteresis, plus a reminder interval instead of an alert on every sample.</li>
     <li><b>Cloud rate limits:</b> parameter updates are batched into one report at most every 10 s.</li>
-       <li><b>OLED not detected on the planned pin:</b> the SCK line was moved from D5 to D8 (GPIO8) during hardware assembly. The I²C pin define in <code>main.c</code>, the schematic and the pin table were updated to match. GPIO8 is a boot strapping pin, but the idle-high I²C line keeps it safe at power-up.</li>
+    <li><b>OLED not detected on the planned pin:</b> the SCK line was moved from D5 to D8 (GPIO8) during hardware assembly. The I²C pin define in <code>main.c</code>, the schematic and the pin table were updated to match. GPIO8 is a boot strapping pin, but the idle-high I²C line keeps it safe at power-up.</li>
     <li><b>DHT11 read failures showed false alarms (0.0 °C):</b> the alert task now keeps the last good reading and only raises a sensor-fault alert after 5 failed reads in a row.</li>
     <li><b>OTA update rejected:</b> the board refused the image because it had the same version number. Raising <code>version.txt</code> above the running version and flashing the base image from the same project fixed it.</li>
     <li><b>Custom phone app without Android Studio:</b> the Flutter app is built in the cloud by GitHub Actions and published as an APK on GitHub Releases, then installed on the phone over USB.</li>
   </ul>
   <h3>12.3 Conclusion</h3>
-  <p>[2–4 sentences: what works, what you learned about RTOS design, possible improvements such as a custom app via the RainMaker REST API, deep sleep, or more sensors.]</p>
+  <p>The data logger reads the room every 3 seconds, shows it on the OLED, sends it to RainMaker, warns me on my phone with a buzzer when a limit is crossed, and can be controlled from the app or by voice. Splitting the code into seven FreeRTOS tasks that talk through queues, an event group and a mutex meant the sensor and alarm kept working even when the Wi-Fi dropped or an update was running. If I had more time, I would add deep sleep so it could run on a battery, use a more accurate sensor such as the SHT31, and get real push notifications working in my own app.</p>
 </section>
 
 <section id="video">
@@ -1008,7 +1010,7 @@
   <p><b>Contents:</b> introduction and RTOS overview → T1 Sensor Reading (DHT11 every 3 s) → T2 Cloud Communication (RainMaker reports) → T3 Push Notification (limit crossing, buzzer and phone alert) → T4 Voice / Control (app, Alexa / Google, BOOT button) → T5 OTA Update (v1.0.0 → v1.1.0) → T6 Connectivity (router-off, power-cut recovery and reset button) → T7 Display (OLED) → ESP Insights dashboard → bonus custom Android app.</p>
 </section>
 </main>
-<footer>Mario Anak Jablis (22007680) · EGB 4143 Real-Time Embedded Systems · Universiti Teknologi PETRONAS · 2026</footer>
+<footer>Mario Anak Jablis (22007680) · Chang Choon Hou (22005599) · EGB 4143 Real-Time Embedded Systems · Universiti Teknologi PETRONAS · 2026</footer>
 </div>
 <script>
 {
