@@ -1,0 +1,60 @@
+# Builds the EGB 4143 Env Logger Android app (app/main.dart) in the cloud
+# and publishes the APK as a GitHub Release so it can be downloaded on a phone.
+name: Build Android app
+
+on:
+  push:
+    paths:
+      - 'app/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Flutter project and add our code
+        run: |
+          flutter create --org my.utp --project-name egb4143_app build_app
+          cp app/main.dart build_app/lib/main.dart
+          rm -f build_app/test/widget_test.dart
+          cd build_app
+          flutter pub add http shared_preferences
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|android:label="egb4143_app"|android:label="Env Logger"|' android/app/src/main/AndroidManifest.xml
+          grep -n "INTERNET\|android:label" android/app/src/main/AndroidManifest.xml
+
+      - name: Build APK
+        working-directory: build_app
+        run: flutter build apk --release
+
+      - name: Rename APK
+        run: cp build_app/build/app/outputs/flutter-apk/app-release.apk EnvLogger.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EnvLogger-apk
+          path: EnvLogger.apk
+
+      - name: Publish as a GitHub Release (download on your phone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-build-${{ github.run_number }}
+          name: Env Logger app - build ${{ github.run_number }}
+          body: Install EnvLogger.apk on an Android phone. Sign in with your ESP RainMaker email + password.
+          files: EnvLogger.apk
