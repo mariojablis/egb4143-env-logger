@@ -12,6 +12,14 @@ on:
 permissions:
   contents: write
 
+# ===== CHANGE THESE TWO LINES =====
+env:
+  APP_NAME: "Smart Environmental Data Logger"   # name under the icon on the phone and inside the app
+  APK_NAME: "SmartEnvironmentalDataLogger"     # file name of the download (.apk is added), no spaces
+# ==================================
+# App icon: put a square PNG (at least 512 x 512) at app/icon.png.
+# If there is no app/icon.png, the default Flutter icon is used.
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,26 +43,36 @@ jobs:
           rm -f build_app/test/widget_test.dart
           cd build_app
           flutter pub add http shared_preferences
+          sed -i "s|'EGB4143 Env Logger'|'${APP_NAME}'|; s|const Text('Env Logger'|const Text('${APP_NAME}'|" lib/main.dart
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
-          sed -i 's|android:label="egb4143_app"|android:label="Env Logger"|' android/app/src/main/AndroidManifest.xml
+          sed -i "s|android:label=\"egb4143_app\"|android:label=\"${APP_NAME}\"|" android/app/src/main/AndroidManifest.xml
           grep -n "INTERNET\|android:label" android/app/src/main/AndroidManifest.xml
+
+      - name: App icon (only if app/icon.png exists)
+        if: hashFiles('app/icon.png') != ''
+        working-directory: build_app
+        run: |
+          cp ../app/icon.png icon.png
+          flutter pub add dev:flutter_launcher_icons
+          printf 'flutter_launcher_icons:\n  android: true\n  ios: false\n  image_path: "icon.png"\n' > flutter_launcher_icons.yaml
+          dart run flutter_launcher_icons
 
       - name: Build APK
         working-directory: build_app
         run: flutter build apk --release
 
       - name: Rename APK
-        run: cp build_app/build/app/outputs/flutter-apk/app-release.apk EnvLogger.apk
+        run: cp build_app/build/app/outputs/flutter-apk/app-release.apk "${APK_NAME}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: EnvLogger-apk
-          path: EnvLogger.apk
+          name: ${{ env.APK_NAME }}-apk
+          path: ${{ env.APK_NAME }}.apk
 
       - name: Publish as a GitHub Release (download on your phone)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-build-${{ github.run_number }}
-          name: Env Logger app - build ${{ github.run_number }}
-          body: Install EnvLogger.apk on an Android phone. Sign in with your ESP RainMaker email + password.
-          files: EnvLogger.apk
+          name: ${{ env.APP_NAME }} app - build ${{ github.run_number }}
+          body: Install ${{ env.APK_NAME }}.apk on an Android phone. Sign in with your ESP RainMaker email + password.
+          files: ${{ env.APK_NAME }}.apk
