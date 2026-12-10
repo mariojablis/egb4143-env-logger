@@ -993,10 +993,13 @@
     <li><b>Blocking network start after power loss:</b> asynchronous <code>app_network_start()</code> plus a separate connectivity task, so the application never waits for the hotspot.</li>
     <li><b>Notification spam near the limit:</b> hysteresis, plus a reminder interval instead of an alert on every sample.</li>
     <li><b>Cloud rate limits:</b> parameter updates are batched into one report at most every 10 s.</li>
-    <li>[add your own, e.g. GPIO10 button not responding → moved to D6 GPIO21]</li>
+       <li><b>OLED not detected on the planned pin:</b> the SCK line was moved from D5 to D8 (GPIO8) during hardware assembly. The I²C pin define in <code>main.c</code>, the schematic and the pin table were updated to match. GPIO8 is a boot strapping pin, but the idle-high I²C line keeps it safe at power-up.</li>
+    <li><b>DHT11 read failures showed false alarms (0.0 °C):</b> the alert task now keeps the last good reading and only raises a sensor-fault alert after 5 failed reads in a row.</li>
+    <li><b>OTA update rejected:</b> the board refused the image because it had the same version number. Raising <code>version.txt</code> above the running version and flashing the base image from the same project fixed it.</li>
+    <li><b>Custom phone app without Android Studio:</b> the Flutter app is built in the cloud by GitHub Actions and published as an APK on GitHub Releases, then installed on the phone over USB.</li>
   </ul>
   <h3>12.3 Conclusion</h3>
-  <p>[2–4 sentences: what works, what you learned about RTOS design, possible improvements such as a custom app via the RainMaker REST API, deep sleep, or more sensors.]</p>
+  <p>The Smart Environmental Data Logger reads temperature and humidity every 3 seconds, shows them on the OLED, reports them to ESP RainMaker, raises phone alerts with a buzzer alarm, accepts app and voice control, recovers from Wi-Fi and power loss, and updates over the air. Splitting the firmware into seven FreeRTOS tasks connected by queues, an event group and a mutex kept sensing and alarms responsive even while the network was down or an update was running. Future improvements include deep sleep for battery operation, more accurate sensors such as the SHT31, and push notifications in the custom app through Firebase.</p>
 </section>
 
 <section id="video">
